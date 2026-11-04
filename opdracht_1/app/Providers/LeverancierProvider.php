@@ -4,15 +4,18 @@ namespace App\Providers;
 
 use App\Models\LeverancierModel;
 
+// Provider (X): Bevat de businesslogica en databewerkingen zodat de controller skinny blijft
 class LeverancierProvider
 {
     private LeverancierModel $leverancierModel;
 
+    // Ontvangt het OOP LeverancierModel
     public function __construct(LeverancierModel $leverancierModel)
     {
         $this->leverancierModel = $leverancierModel;
     }
 
+    // Functie: Haalt leveranciers op voor Wireframe-01
     public function getOverzichtData(): array
     {
         return [
@@ -20,6 +23,7 @@ class LeverancierProvider
         ];
     }
 
+    // Functie: Formatteert geleverde producten voor Wireframe-02 & 03 (datums naar d-m-Y en zet hasProducts vlag)
     public function getGeleverdeProductenData(int|string $leverancierId): array
     {
         $id = (int) $leverancierId;
@@ -60,6 +64,7 @@ class LeverancierProvider
         ];
     }
 
+    // Functie: Haalt de specifieke product- en leveranciergegevens op voor het invulformulier (Wireframe-04)
     public function getLeveringData(int|string $leverancierId, int|string $productId): array
     {
         $levId = (int) $leverancierId;
@@ -92,6 +97,7 @@ class LeverancierProvider
         ];
     }
 
+    // Functie: Voegt levering toe via stored procedure sp_AddProductLevering en bouwt foutmelding indien inactief
     public function slaLeveringOp(int|string $leverancierId, int|string $productId, array $validated): array
     {
         $levId = (int) $leverancierId;
@@ -102,6 +108,7 @@ class LeverancierProvider
         $data = $this->getLeveringData($levId, $prodId);
         $success = $this->leverancierModel->addProductLevering($levId, $prodId, $aantal, $datum);
 
+        // Scenario 02: Als product niet meer geproduceerd wordt (IsActief = 0), bouw foutmelding op
         if (!$success) {
             $data['product']['isActief'] = false;
             $data['errorMessage'] = "Het product {$data['product']['naam']} van de leverancier {$data['leverancier']['naam']} wordt niet meer geproduceerd";
@@ -114,6 +121,7 @@ class LeverancierProvider
             ];
         }
 
+        // Scenario 01: Succesvol toegevoegd
         return [
             'success' => true,
             'leverancierId' => $levId,

@@ -4,15 +4,18 @@ namespace App\Providers;
 
 use App\Models\MagazijnModel;
 
+// Provider (X): Bevat databewerkingen voor het magazijn, leveringen en allergenen
 class MagazijnProvider
 {
     private MagazijnModel $magazijnModel;
 
+    // Ontvangt het OOP MagazijnModel
     public function __construct(MagazijnModel $magazijnModel)
     {
         $this->magazijnModel = $magazijnModel;
     }
 
+    // Functie: Haalt magazijnproducten op
     public function getOverzichtData(): array
     {
         return [
@@ -20,6 +23,7 @@ class MagazijnProvider
         ];
     }
 
+    // Functie: Formatteert leveringen en verwachte leverdatum voor Opdracht 1 US1
     public function getLeveringData(int|string $productId): array
     {
         $id = (int) $productId;
@@ -62,6 +66,7 @@ class MagazijnProvider
         ];
     }
 
+    // Functie: Formatteert allergenenlijst voor Opdracht 1 US2
     public function getAllergenenData(int|string $productId): array
     {
         $id = (int) $productId;
