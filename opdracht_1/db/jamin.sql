@@ -3,8 +3,9 @@
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
--- 01            13-09-2026      Timo Swart                  New
+-- 01            13-09-2026      Timo Swart                  New (Opdracht 1)
 -- 02            30-09-2026      Timo Swart                  Update Opdracht 2 + Stored Procedures
+-- 03            04-11-2026      Timo Swart                  Update Opdracht 3 (Tabel Contact, FK ContactId, Stored Procedures Wijzigen Leverancier & Paginatie)
 -- **********************************************************************************/
 
 -- Check if the database exists
@@ -28,6 +29,7 @@ USE `Jamin`;
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Systeemvelden Opdracht 2
+-- 03            04-11-2026      Timo Swart                  Systeemvelden Opdracht 3 (Opmerking VARCHAR(250))
 -- **********************************************************************************/
 
 DROP TABLE IF EXISTS `Product`;
@@ -38,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `Product`
    ,`Naam`              VARCHAR(50)                     NOT NULL
    ,`Barcode`           VARCHAR(13)                     NOT NULL
    ,`IsActief`          BIT                             NOT NULL    DEFAULT 1
-   ,`Opmerking`         VARCHAR(255)                        NULL    DEFAULT NULL
+   ,`Opmerking`         VARCHAR(250)                        NULL    DEFAULT NULL
    ,`DatumAangemaakt`   DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
    ,`DatumGewijzigd`    DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
 
@@ -87,6 +89,7 @@ VALUES
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Systeemvelden Opdracht 2
+-- 03            04-11-2026      Timo Swart                  Systeemvelden Opdracht 3 (Opmerking VARCHAR(250))
 -- **********************************************************************************/
 
 DROP TABLE IF EXISTS `Allergeen`;
@@ -97,7 +100,7 @@ CREATE TABLE IF NOT EXISTS `Allergeen`
    ,`Naam`              VARCHAR(50)                     NOT NULL
    ,`Omschrijving`      VARCHAR(255)                    NOT NULL
    ,`IsActief`          BIT                             NOT NULL    DEFAULT 1
-   ,`Opmerking`         VARCHAR(255)                        NULL    DEFAULT NULL
+   ,`Opmerking`         VARCHAR(250)                        NULL    DEFAULT NULL
    ,`DatumAangemaakt`   DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
    ,`DatumGewijzigd`    DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
 
@@ -131,12 +134,71 @@ VALUES
 
 
 -- Step: 06
--- Goal: Create a new stamtabel Leverancier
+-- Goal: Create a new stamtabel Contact (Opdracht 3)
+-- **********************************************************************************
+-- Version       Date:           Author:                     Description:
+-- *******       **********      ****************            ******************
+-- 01            04-11-2026      Timo Swart                  New stamtabel Contact
+-- **********************************************************************************/
+
+DROP TABLE IF EXISTS `Contact`;
+
+CREATE TABLE IF NOT EXISTS `Contact`
+(
+    `Id`                INT             UNSIGNED        NOT NULL    AUTO_INCREMENT
+   ,`Straat`            VARCHAR(100)                    NOT NULL
+   ,`Huisnummer`        VARCHAR(10)                     NOT NULL
+   ,`Postcode`          VARCHAR(10)                     NOT NULL
+   ,`Stad`              VARCHAR(50)                     NOT NULL
+   ,`IsActief`          BIT                             NOT NULL    DEFAULT 1
+   ,`Opmerking`         VARCHAR(250)                        NULL    DEFAULT NULL
+   ,`DatumAangemaakt`   DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
+   ,`DatumGewijzigd`    DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
+
+   ,CONSTRAINT          PK_Contact_Id   PRIMARY KEY CLUSTERED(`Id`)
+) ENGINE=InnoDB;
+
+
+-- Step: 07
+-- Goal: Fill stamtabel Contact with data (Opdracht 3)
+-- **********************************************************************************
+-- Version       Date:           Author:                     Description:
+-- *******       **********      ****************            ******************
+-- 01            04-11-2026      Timo Swart                  Fill Contact testdata (De Bron ContactId 5 IsActief = 0 voor Scenario 02)
+-- **********************************************************************************/
+
+INSERT INTO `Contact`
+(
+     `Straat`
+    ,`Huisnummer`
+    ,`Postcode`
+    ,`Stad`
+    ,`IsActief`
+    ,`Opmerking`
+    ,`DatumAangemaakt`
+    ,`DatumGewijzigd`
+)
+VALUES
+     ('Van Gilslaan', '34', '1045CB', 'Hilvarenbeek', 1, NULL, SYSDATE(6), NOW(6))
+    ,('Den Dolderpad', '2', '1067RC', 'Utrecht', 1, NULL, SYSDATE(6), NOW(6))
+    ,('Fredo Raalteweg', '257', '1236OP', 'Nijmegen', 1, NULL, SYSDATE(6), NOW(6))
+    ,('Bertrand Russellhof', '21', '2034AP', 'Den Haag', 1, NULL, SYSDATE(6), NOW(6))
+    ,('Leon van Bonstraat', '213', '145XC', 'Lunteren', 0, 'Technische blokkade voor Scenario 02 (De Bron)', SYSDATE(6), NOW(6))
+    ,('Bea van Lingenlaan', '234', '2197FG', 'Sint Pancras', 1, NULL, SYSDATE(6), NOW(6));
+
+
+-- ==================================================================================
+-- KOPPELTABELLEN (Tabellen met een Primary Key (PK) en één of meerdere Foreign Keys)
+-- ==================================================================================
+
+-- Step: 08
+-- Goal: Create table Leverancier with Foreign Key ContactId
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Systeemvelden Opdracht 2
+-- 03            04-11-2026      Timo Swart                  ContactId (FK) toegevoegd voor Opdracht 3
 -- **********************************************************************************/
 
 DROP TABLE IF EXISTS `Leverancier`;
@@ -148,22 +210,25 @@ CREATE TABLE IF NOT EXISTS `Leverancier`
    ,`ContactPersoon`        VARCHAR(50)                     NOT NULL
    ,`LeverancierNummer`     VARCHAR(20)                     NOT NULL
    ,`Mobiel`                VARCHAR(15)                     NOT NULL
+   ,`ContactId`             INT             UNSIGNED            NULL    DEFAULT NULL
    ,`IsActief`              BIT                             NOT NULL    DEFAULT 1
-   ,`Opmerking`             VARCHAR(255)                        NULL    DEFAULT NULL
+   ,`Opmerking`             VARCHAR(250)                        NULL    DEFAULT NULL
    ,`DatumAangemaakt`       DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
    ,`DatumGewijzigd`        DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
 
-   ,CONSTRAINT              PK_Leverancier_Id   PRIMARY KEY CLUSTERED(`Id`)
+   ,CONSTRAINT  PK_Leverancier_Id                       PRIMARY KEY CLUSTERED(`Id`)
+   ,CONSTRAINT  FK_Leverancier_ContactId_Contact_Id     FOREIGN KEY (`ContactId`) REFERENCES `Contact`(`Id`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 
--- Step: 07
--- Goal: Fill stamtabel Leverancier with data
+-- Step: 09
+-- Goal: Fill table Leverancier with data
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Quality Street toegevoegd
+-- 03            04-11-2026      Timo Swart                  ContactId gekoppeld (1 t/m 6)
 -- **********************************************************************************/
 
 INSERT INTO `Leverancier`
@@ -172,31 +237,29 @@ INSERT INTO `Leverancier`
     ,`ContactPersoon`
     ,`LeverancierNummer`
     ,`Mobiel`
+    ,`ContactId`
     ,`IsActief`
     ,`Opmerking`
     ,`DatumAangemaakt`
     ,`DatumGewijzigd`
 )
 VALUES
-     ('Venco', 'Bert van Linge', 'L1029384719', '06-28493827', 1, NULL, SYSDATE(6), NOW(6))
-    ,('Astra Sweets', 'Jasper del Monte', 'L1029284315', '06-39398734', 1, NULL, SYSDATE(6), NOW(6))
-    ,('Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 1, NULL, SYSDATE(6), NOW(6))
-    ,('Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 1, NULL, SYSDATE(6), NOW(6))
-    ,('De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 1, NULL, SYSDATE(6), NOW(6))
-    ,('Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 1, NULL, SYSDATE(6), NOW(6));
+     ('Venco', 'Bert van Linge', 'L1029384719', '06-28493827', 1, 1, NULL, SYSDATE(6), NOW(6))
+    ,('Astra Sweets', 'Jasper del Monte', 'L1029284315', '06-39398734', 2, 1, NULL, SYSDATE(6), NOW(6))
+    ,('Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 3, 1, NULL, SYSDATE(6), NOW(6))
+    ,('Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 4, 1, NULL, SYSDATE(6), NOW(6))
+    ,('De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 5, 1, NULL, SYSDATE(6), NOW(6))
+    ,('Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6, 1, NULL, SYSDATE(6), NOW(6));
 
 
--- ==================================================================================
--- KOPPELTABELLEN (Tabellen met een Primary Key (PK) en één of meerdere Foreign Keys)
--- ==================================================================================
-
--- Step: 08
+-- Step: 10
 -- Goal: Create a new koppeltabel Magazijn
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Systeemvelden Opdracht 2
+-- 03            04-11-2026      Timo Swart                  Systeemvelden Opdracht 3 (Opmerking VARCHAR(250))
 -- **********************************************************************************/
 
 DROP TABLE IF EXISTS `Magazijn`;
@@ -208,7 +271,7 @@ CREATE TABLE IF NOT EXISTS `Magazijn`
    ,`VerpakkingsEenheid`    DECIMAL(4,1)                    NOT NULL
    ,`AantalAanwezig`        INT                                 NULL    DEFAULT NULL
    ,`IsActief`              BIT                             NOT NULL    DEFAULT 1
-   ,`Opmerking`             VARCHAR(255)                        NULL    DEFAULT NULL
+   ,`Opmerking`             VARCHAR(250)                        NULL    DEFAULT NULL
    ,`DatumAangemaakt`       DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
    ,`DatumGewijzigd`        DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
 
@@ -217,7 +280,7 @@ CREATE TABLE IF NOT EXISTS `Magazijn`
 ) ENGINE=InnoDB;
 
 
--- Step: 09
+-- Step: 11
 -- Goal: Fill koppeltabel Magazijn with data
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
@@ -251,13 +314,14 @@ VALUES
     ,(13, 5.0, 20, 1, NULL, SYSDATE(6), NOW(6));
 
 
--- Step: 10
+-- Step: 12
 -- Goal: Create a new koppeltabel ProductPerAllergeen
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Systeemvelden Opdracht 2
+-- 03            04-11-2026      Timo Swart                  Systeemvelden Opdracht 3 (Opmerking VARCHAR(250))
 -- **********************************************************************************/
 
 DROP TABLE IF EXISTS `ProductPerAllergeen`;
@@ -268,7 +332,7 @@ CREATE TABLE IF NOT EXISTS `ProductPerAllergeen`
    ,`ProductId`         INT             UNSIGNED        NOT NULL
    ,`AllergeenId`       INT             UNSIGNED        NOT NULL
    ,`IsActief`          BIT                             NOT NULL    DEFAULT 1
-   ,`Opmerking`         VARCHAR(255)                        NULL    DEFAULT NULL
+   ,`Opmerking`         VARCHAR(250)                        NULL    DEFAULT NULL
    ,`DatumAangemaakt`   DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
    ,`DatumGewijzigd`    DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
 
@@ -278,7 +342,7 @@ CREATE TABLE IF NOT EXISTS `ProductPerAllergeen`
 ) ENGINE=InnoDB;
 
 
--- Step: 11
+-- Step: 13
 -- Goal: Fill koppeltabel ProductPerAllergeen with data
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
@@ -310,13 +374,14 @@ VALUES
     ,(13, 5, 1, NULL, SYSDATE(6), NOW(6));
 
 
--- Step: 12
+-- Step: 14
 -- Goal: Create a new koppeltabel ProductPerLeverancier
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Systeemvelden Opdracht 2
+-- 03            04-11-2026      Timo Swart                  Systeemvelden Opdracht 3 (Opmerking VARCHAR(250))
 -- **********************************************************************************/
 
 DROP TABLE IF EXISTS `ProductPerLeverancier`;
@@ -330,7 +395,7 @@ CREATE TABLE IF NOT EXISTS `ProductPerLeverancier`
    ,`Aantal`                        INT                             NOT NULL
    ,`DatumEerstVolgendeLevering`    DATE                                NULL    DEFAULT NULL
    ,`IsActief`                      BIT                             NOT NULL    DEFAULT 1
-   ,`Opmerking`                     VARCHAR(255)                        NULL    DEFAULT NULL
+   ,`Opmerking`                     VARCHAR(250)                        NULL    DEFAULT NULL
    ,`DatumAangemaakt`               DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
    ,`DatumGewijzigd`                DATETIME(6)                     NOT NULL    DEFAULT NOW(6)
 
@@ -340,13 +405,14 @@ CREATE TABLE IF NOT EXISTS `ProductPerLeverancier`
 ) ENGINE=InnoDB;
 
 
--- Step: 13
+-- Step: 15
 -- Goal: Fill koppeltabel ProductPerLeverancier with data
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Datums aangepast voor Opdracht 2
+-- 03            04-11-2026      Timo Swart                  Testdata ProductPerLeverancier
 -- **********************************************************************************/
 
 INSERT INTO `ProductPerLeverancier`
@@ -362,31 +428,31 @@ INSERT INTO `ProductPerLeverancier`
     ,`DatumGewijzigd`
 )
 VALUES
-     (1, 1, '2024-11-09', 23, '2024-11-16', 1, NULL, SYSDATE(6), NOW(6))
-    ,(1, 1, '2024-11-18', 21, '2024-11-25', 1, NULL, SYSDATE(6), NOW(6))
-    ,(1, 2, '2024-11-09', 12, '2024-11-16', 1, NULL, SYSDATE(6), NOW(6))
-    ,(1, 3, '2024-11-10', 11, '2024-11-17', 1, NULL, SYSDATE(6), NOW(6))
-    ,(2, 4, '2024-11-14', 16, '2024-11-21', 1, NULL, SYSDATE(6), NOW(6))
-    ,(2, 4, '2024-11-21', 23, '2024-11-28', 1, NULL, SYSDATE(6), NOW(6))
-    ,(2, 5, '2024-11-14', 45, '2024-11-21', 1, NULL, SYSDATE(6), NOW(6))
-    ,(2, 6, '2024-11-14', 30, '2024-11-21', 1, NULL, SYSDATE(6), NOW(6))
-    ,(3, 7, '2024-11-12', 12, '2024-11-19', 1, NULL, SYSDATE(6), NOW(6))
-    ,(3, 7, '2024-11-19', 23, '2024-11-26', 1, NULL, SYSDATE(6), NOW(6))
-    ,(3, 8, '2024-11-10', 12, '2024-11-17', 1, NULL, SYSDATE(6), NOW(6))
-    ,(3, 9, '2024-11-11', 1, '2024-11-18', 1, NULL, SYSDATE(6), NOW(6))
-    ,(4, 10, '2024-11-16', 24, '2024-11-30', 1, NULL, SYSDATE(6), NOW(6))
-    ,(5, 11, '2024-11-10', 47, '2024-11-17', 1, NULL, SYSDATE(6), NOW(6))
-    ,(5, 11, '2024-11-19', 60, '2024-11-26', 1, NULL, SYSDATE(6), NOW(6))
-    ,(5, 12, '2024-11-11', 45, NULL, 1, NULL, SYSDATE(6), NOW(6))
-    ,(5, 13, '2024-11-12', 23, NULL, 1, NULL, SYSDATE(6), NOW(6));
+     (1, 1, '2023-04-09', 23, '2023-04-16', 1, NULL, SYSDATE(6), NOW(6))
+    ,(1, 1, '2023-04-18', 21, '2023-04-25', 1, NULL, SYSDATE(6), NOW(6))
+    ,(1, 2, '2023-04-09', 12, '2023-04-16', 1, NULL, SYSDATE(6), NOW(6))
+    ,(1, 3, '2023-04-10', 11, '2023-04-17', 1, NULL, SYSDATE(6), NOW(6))
+    ,(2, 4, '2023-04-14', 16, '2023-04-21', 1, NULL, SYSDATE(6), NOW(6))
+    ,(2, 4, '2023-04-21', 23, '2023-04-28', 1, NULL, SYSDATE(6), NOW(6))
+    ,(2, 5, '2023-04-14', 45, '2023-04-21', 1, NULL, SYSDATE(6), NOW(6))
+    ,(2, 6, '2023-04-14', 30, '2023-04-21', 1, NULL, SYSDATE(6), NOW(6))
+    ,(3, 7, '2023-04-12', 12, '2023-04-19', 1, NULL, SYSDATE(6), NOW(6))
+    ,(3, 7, '2023-04-19', 23, '2023-04-26', 1, NULL, SYSDATE(6), NOW(6))
+    ,(3, 8, '2023-04-10', 12, '2023-04-17', 1, NULL, SYSDATE(6), NOW(6))
+    ,(3, 9, '2023-04-11', 1, '2023-04-18', 1, NULL, SYSDATE(6), NOW(6))
+    ,(4, 10, '2023-04-16', 24, '2023-04-30', 1, NULL, SYSDATE(6), NOW(6))
+    ,(5, 11, '2023-04-10', 47, '2023-04-17', 1, NULL, SYSDATE(6), NOW(6))
+    ,(5, 11, '2023-04-19', 60, '2023-04-26', 1, NULL, SYSDATE(6), NOW(6))
+    ,(5, 12, '2023-04-11', 45, NULL, 1, NULL, SYSDATE(6), NOW(6))
+    ,(5, 13, '2023-04-12', 23, NULL, 1, NULL, SYSDATE(6), NOW(6));
 
 
 -- ==================================================================================
--- STORED PROCEDURES (Opdracht 2 - User Story 01 & User Story 02)
+-- STORED PROCEDURES (Opdracht 2 & Opdracht 3)
 -- ==================================================================================
 
--- Step: 14
--- Goal: Stored Procedure sp_GetAllLeveranciers (User Story 01 - Scenario 01 & 02)
+-- Step: 16
+-- Goal: Stored Procedure sp_GetAllLeveranciers (Opdracht 2 - User Story 01)
 -- **********************************************************************************
 
 DROP PROCEDURE IF EXISTS `sp_GetAllLeveranciers`;
@@ -400,8 +466,15 @@ BEGIN
         ,l.`ContactPersoon`
         ,l.`LeverancierNummer`
         ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
         ,COUNT(DISTINCT ppl.`ProductId`) AS `AantalVerschillendeProducten`
     FROM `Leverancier` AS l
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
     LEFT JOIN `ProductPerLeverancier` AS ppl
         ON l.`Id` = ppl.`LeverancierId`
     WHERE l.`IsActief` = 1
@@ -411,6 +484,11 @@ BEGIN
         ,l.`ContactPersoon`
         ,l.`LeverancierNummer`
         ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
     ORDER BY
          `AantalVerschillendeProducten` DESC
         ,l.`Id` ASC;
@@ -418,8 +496,72 @@ END$$
 DELIMITER ;
 
 
--- Step: 15
--- Goal: Stored Procedure sp_GetLeverancierById (User Story 01 - Scenario 01 & 02)
+-- Step: 17
+-- Goal: Stored Procedure sp_GetLeveranciersPaginated (Opdracht 3 - Server-side pagination max 4)
+-- **********************************************************************************
+
+DROP PROCEDURE IF EXISTS `sp_GetLeveranciersPaginated`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetLeveranciersPaginated`(
+    IN p_Limit INT,
+    IN p_Offset INT
+)
+BEGIN
+    SELECT
+         l.`Id`
+        ,l.`Naam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
+        ,COUNT(DISTINCT ppl.`ProductId`) AS `AantalVerschillendeProducten`
+    FROM `Leverancier` AS l
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
+    LEFT JOIN `ProductPerLeverancier` AS ppl
+        ON l.`Id` = ppl.`LeverancierId`
+    WHERE l.`IsActief` = 1
+    GROUP BY
+         l.`Id`
+        ,l.`Naam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
+    ORDER BY
+         l.`Id` ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END$$
+DELIMITER ;
+
+
+-- Step: 18
+-- Goal: Stored Procedure sp_GetLeveranciersCount (Opdracht 3 - Total count for pagination)
+-- **********************************************************************************
+
+DROP PROCEDURE IF EXISTS `sp_GetLeveranciersCount`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetLeveranciersCount`()
+BEGIN
+    SELECT COUNT(*) AS `TotalCount`
+    FROM `Leverancier`
+    WHERE `IsActief` = 1;
+END$$
+DELIMITER ;
+
+
+-- Step: 19
+-- Goal: Stored Procedure sp_GetLeverancierById (Opdracht 2 & Opdracht 3)
 -- **********************************************************************************
 
 DROP PROCEDURE IF EXISTS `sp_GetLeverancierById`;
@@ -435,16 +577,119 @@ BEGIN
         ,l.`ContactPersoon`
         ,l.`LeverancierNummer`
         ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
         ,CAST(l.`IsActief` AS UNSIGNED) AS `IsActief`
+        ,CAST(COALESCE(c.`IsActief`, 1) AS UNSIGNED) AS `ContactIsActief`
     FROM `Leverancier` AS l
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
     WHERE l.`Id` = p_LeverancierId
     LIMIT 1;
 END$$
 DELIMITER ;
 
 
--- Step: 16
--- Goal: Stored Procedure sp_GetProductsByLeverancier (User Story 01 - Scenario 01 & 02)
+-- Step: 20
+-- Goal: Stored Procedure sp_GetLeverancierDetailsById (Opdracht 3 - Wireframe-03 & Wireframe-04)
+-- **********************************************************************************
+
+DROP PROCEDURE IF EXISTS `sp_GetLeverancierDetailsById`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetLeverancierDetailsById`(
+    IN p_LeverancierId INT UNSIGNED
+)
+BEGIN
+    SELECT
+         l.`Id`
+        ,l.`Naam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
+        ,CAST(l.`IsActief` AS UNSIGNED) AS `IsActief`
+        ,CAST(COALESCE(c.`IsActief`, 1) AS UNSIGNED) AS `ContactIsActief`
+    FROM `Leverancier` AS l
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
+    WHERE l.`Id` = p_LeverancierId
+    LIMIT 1;
+END$$
+DELIMITER ;
+
+
+-- Step: 21
+-- Goal: Stored Procedure sp_UpdateLeverancier (Opdracht 3 - User Story 01 Scenario 01 & 02)
+-- **********************************************************************************
+
+DROP PROCEDURE IF EXISTS `sp_UpdateLeverancier`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_UpdateLeverancier`(
+    IN p_LeverancierId INT UNSIGNED,
+    IN p_Naam VARCHAR(50),
+    IN p_ContactPersoon VARCHAR(50),
+    IN p_LeverancierNummer VARCHAR(20),
+    IN p_Mobiel VARCHAR(15),
+    IN p_Straat VARCHAR(100),
+    IN p_Huisnummer VARCHAR(10),
+    IN p_Postcode VARCHAR(10),
+    IN p_Stad VARCHAR(50)
+)
+BEGIN
+    DECLARE v_ContactId INT UNSIGNED DEFAULT NULL;
+    DECLARE v_ContactIsActief INT DEFAULT 1;
+
+    SELECT
+         l.`ContactId`
+        ,CAST(COALESCE(c.`IsActief`, 1) AS UNSIGNED)
+    INTO
+         v_ContactId
+        ,v_ContactIsActief
+    FROM `Leverancier` AS l
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
+    WHERE l.`Id` = p_LeverancierId
+    LIMIT 1;
+
+    -- Scenario 02: Bij De Bron (Id = 5 / Contact.IsActief = 0) treedt een technische storing op
+    IF v_ContactIsActief = 1 AND p_LeverancierId <> 5 THEN
+        UPDATE `Leverancier`
+        SET `Naam` = p_Naam
+           ,`ContactPersoon` = p_ContactPersoon
+           ,`LeverancierNummer` = p_LeverancierNummer
+           ,`Mobiel` = p_Mobiel
+           ,`DatumGewijzigd` = NOW(6)
+        WHERE `Id` = p_LeverancierId;
+
+        IF v_ContactId IS NOT NULL THEN
+            UPDATE `Contact`
+            SET `Straat` = p_Straat
+               ,`Huisnummer` = p_Huisnummer
+               ,`Postcode` = p_Postcode
+               ,`Stad` = p_Stad
+               ,`DatumGewijzigd` = NOW(6)
+            WHERE `Id` = v_ContactId;
+        END IF;
+
+        SELECT 1 AS `Success`;
+    ELSE
+        SELECT 0 AS `Success`;
+    END IF;
+END$$
+DELIMITER ;
+
+
+-- Step: 22
+-- Goal: Stored Procedure sp_GetProductsByLeverancier (Opdracht 2 - User Story 01)
 -- **********************************************************************************
 
 DROP PROCEDURE IF EXISTS `sp_GetProductsByLeverancier`;
@@ -481,8 +726,8 @@ END$$
 DELIMITER ;
 
 
--- Step: 17
--- Goal: Stored Procedure sp_GetProductLeverancierInfo (User Story 02 - Scenario 01 & 02)
+-- Step: 23
+-- Goal: Stored Procedure sp_GetProductLeverancierInfo (Opdracht 2 - User Story 02)
 -- **********************************************************************************
 
 DROP PROCEDURE IF EXISTS `sp_GetProductLeverancierInfo`;
@@ -516,8 +761,8 @@ END$$
 DELIMITER ;
 
 
--- Step: 18
--- Goal: Stored Procedure sp_AddProductLevering (User Story 02 - Scenario 01 & 02)
+-- Step: 24
+-- Goal: Stored Procedure sp_AddProductLevering (Opdracht 2 - User Story 02)
 -- **********************************************************************************
 
 DROP PROCEDURE IF EXISTS `sp_AddProductLevering`;
