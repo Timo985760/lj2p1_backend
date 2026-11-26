@@ -51,5 +51,14 @@ class DatabaseSeeder extends Seeder
                 'rolename' => 'Magazijnmedewerker',
             ]);
         }
+
+        if (!User::where('email', 'manager@jamin.nl')->exists()) {
+            User::factory()->create([
+                'name' => 'Timo Swart (Manager)',
+                'email' => 'manager@jamin.nl',
+                'password' => bcrypt('password'),
+                'rolename' => 'Manager',
+            ]);
+        }
     }
 }
