@@ -1,121 +1,98 @@
-# BE-opdracht 01 & 02 - Magazijn Jamin
+# BE-opdracht 01, 02 & 03 - Magazijn & Leveranciers Jamin
 
 **Student:** Timo Swart  
+**Studentnummer:** 985760  
 **Klas:** IO-SD-2509AB  
 **Vak:** Backend Development  
 **Framework:** Laravel MVC, OOP, Stored Procedures & PDO  
-**Database:** `jamin` (MySQL)
+**Database:** `Jamin` (MySQL)
 
 ---
 
 ## Inhoudsopgave
 1. [Inleiding & Architectuur](#inleiding--architectuur)
-2. [Gerealiseerde User Stories (Opdracht 2)](#gerealiseerde-user-stories-opdracht-2)
-3. [Gerealiseerde User Stories (Opdracht 1)](#gerealiseerde-user-stories-opdracht-1)
-4. [Database, Stored Procedures & Specificatietabellen](#database-stored-procedures--specificatietabellen)
-5. [Installatie & Uitvoeren](#installatie--uitvoeren)
-6. [Inloggegevens](#inloggegevens)
-7. [Geautomatiseerde Tests](#geautomatiseerde-tests)
+2. [Gerealiseerde User Stories (Opdracht 3)](#gerealiseerde-user-stories-opdracht-3)
+3. [Gerealiseerde User Stories (Opdracht 1 & 2)](#gerealiseerde-user-stories-opdracht-1--2)
+4. [Database, Stored Procedures & Documentatie](#database-stored-procedures--documentatie)
+5. [Inloggegevens](#inloggegevens)
+6. [Unit Tests & Feature Tests](#unit-tests--feature-tests)
+7. [Opgeleverde Documenten Checklist](#opgeleverde-documenten-checklist)
 
 ---
 
 ## Inleiding & Architectuur
 
-Deze applicatie is gebouwd ter vervulling van **BE-opdracht 01** en **BE-opdracht 02**. De implementatie volgt strikt alle vereisten:
-- **MVC-Framework:** Laravel 11/12 met duidelijke scheiding tussen Model (`LeverancierModel`, `MagazijnModel`), View (Inertia React pagina's) en Controller (`LeverancierController`, `MagazijnController`).
-- **OOP (Object-Oriented Programming):** Alle models en controllers zijn volledig objectgeoriënteerd opgezet met getypeerde properties, methoden en constructors.
-- **Stored Procedures:** Alle database-operaties voor Opdracht 2 verlopen via MySQL Stored Procedures (`sp_GetAllLeveranciers`, `sp_GetLeverancierById`, `sp_GetProductsByLeverancier`, `sp_GetProductLeverancierInfo`, `sp_AddProductLevering`).
-- **PDO (PHP Data Objects):** Alle interacties met de database verlopen via native PHP PDO met prepared statements (`PDO::prepare`, `PDOStatement::bindValue`, `PDOStatement::execute`, `PDO::FETCH_OBJ`).
-- **Frontend / Views:** Volledig conform alle meegeleverde wireframes gebouwd.
+Deze webapplicatie is gerealiseerd volgens de strikte eisen van **BE-opdracht 01, 02 en 03**:
+- **MVC-Framework & Service Providers:** Scheiding tussen `Controller`, `Provider`, `Model` en `View` (Inertia React).
+- **OOP (Object-Oriented Programming):** Getypeerde classes (`LeverancierController`, `LeverancierProvider`, `LeverancierModel`, `MagazijnController`, `MagazijnProvider`, `MagazijnModel`) met Dependency Injection.
+- **Stored Procedures & PDO:** Alle database-operaties voor leveranciers en leveringen roepen MySQL Stored Procedures aan (`CALL sp_...`) via native PHP `PDO` prepared statements (`PDO::prepare`, `bindValue`, `execute`, `PDO::FETCH_OBJ`, `closeCursor`).
+- **Server-side Pagination:** Op het scherm **Overzicht Leveranciers** (`/wijzigen-leveranciers`) is server-side pagination toegepast met maximaal **4 records per pagina** via `sp_GetLeveranciersPaginated` en `sp_GetLeveranciersCount`. Tevens is paginatie toegepast op alle overige overzichtspagina's waar meerdere records worden getoond.
 
 ---
 
-## Gerealiseerde User Stories (Opdracht 2)
+## Gerealiseerde User Stories (Opdracht 3)
 
-### User Story 1: Overzicht leveranciers
-*Als Magazijnmedewerker wil ik een informatieoverzicht kunnen zien van de verschillende leveranciers met het aantal verschillende producten dat zij aan Jamin leveren, zodat ik kan zien welke leveranciers een diversiteit aan producten aanbieden.*
+### User Story 01: Wijzigen leverancier
+*Als manager wil ik leveranciergegevens kunnen wijzigen zodat ik alle leveranciergegevens up-to-date kan houden.*
 
-* **Scenario 01 (Geleverde producten inzien, bijv. Venco):**
-  - Op het scherm **Overzicht leveranciers** (Wireframe-01) staan alle leveranciers gesorteerd op `Aantal verschillende producten` aflopend.
-  - Klik op het **box-icoon** in de kolom *Toon producten* bij een leverancier (bijv. *Venco*).
-  - Het detailscherm **Geleverde producten** (Wireframe-02) toont de leveranciergegevens bovenaan en een tabel met alle geleverde producten, hun actuele magazijnvoorraad (`Aantal in Magazijn`), `Verpakkingseenheid` en `Laatste levering`, gesorteerd op `Aantal in Magazijn` aflopend.
-* **Scenario 02 (Geen producten geleverd, bijv. Quality Street):**
-  - Klik op het **box-icoon** in de kolom *Toon producten* bij *Quality Street* (0 producten).
-  - Het detailscherm **Geleverde producten** (Wireframe-03) toont in de tabel de melding:  
-    `"Dit bedrijf heeft tot nu toe geen producten geleverd aan Jamin"`
-  - Na **3 seconden** wordt het scherm *Overzicht leveranciers* (Wireframe-01) automatisch weer geladen.
-
----
-
-### User Story 2: Toevoegen producten
-*Als Magazijnmedewerker wil ik een nieuwe zending van een product geleverd door een leverancier kunnen toevoegen aan het aantal van dit product in het magazijn, zodat ik de voorraad in het magazijn kan verhogen en actueel kan houden.*
-
-* **Scenario 01 (Nieuwe zending toevoegen, bijv. Mintnopjes van Venco):**
-  - Open het detailscherm **Geleverde producten** van *Venco* en klik op het **plus-icoon (+)** in de kolom *Nieuwe levering* bij *Mintnopjes*.
-  - Op het scherm **Levering Product** (Wireframe-04) vul je bij *Aantal producteenheden* `25` in en bij *Datum eerstvolgende levering* `29-05-2024` en klik je op **Sla op**.
-  - Je keert terug naar **Geleverde producten** (Wireframe-02) waar `Aantal in Magazijn` bij *Mintnopjes* is verhoogd en `Laatste levering` is bijgewerkt.
-* **Scenario 02 (Product wordt niet meer geproduceerd, Winegums van Basset):**
-  - Open **Geleverde producten** van *Basset* en klik op het **plus-icoon (+)** bij *Winegums* (`IsActief = 0`).
-  - Vul op **Levering Product** (Wireframe-04) bij *Aantal producteenheden* `30` in en bij *Datum eerstvolgende levering* de datum van vandaag en klik op **Sla op**.
-  - Op de pagina verschijnt de melding:  
-    `"Het product Winegums van de leverancier Basset wordt niet meer geproduceerd"`
-  - Na **4 seconden** word je automatisch doorgestuurd naar het overzicht **Geleverde producten** van *Basset*.
+* **Scenario 01 (Astra Sweets - Id 2):**
+  - Log in als Manager (`manager@jamin.nl` / `password`) en klik op de link **Wijzigen Leveranciers** op de Manager homepage (`Wireframe-01`).
+  - Op **Overzicht Leveranciers** (`Wireframe-02`, max 4 records per pagina) klik je op het **pen-icoon** in de kolom *Leverancier Details* bij **Astra Sweets**.
+  - Op **Leverancier Details** (`Wireframe-03`) klik je op de knop **Wijzig**.
+  - Op **Wijzig Leveranciergegevens** (`Wireframe-04`) wijzig je `Mobiel` naar `06-39398825` en `Straatnaam` naar `Den Dolderlaan` en klik je op **Sla Op**.
+  - De melding **"De wijzigingen zijn doorgevoerd"** verschijnt en na **3 seconden** word je doorgestuurd naar **Leverancier Details** van *Astra Sweets* met de bijgewerkte gegevens.
+* **Scenario 02 (De Bron - Id 5):**
+  - Navigeer via de paginatie naar pagina **2** van **Overzicht Leveranciers** (`Wireframe-02`) en klik op het **pen-icoon** bij **De Bron**.
+  - Klik op **Wijzig**, verander `Mobiel` in `06-39398825` en klik op **Sla Op**.
+  - De foutmelding **"Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens"** verschijnt en na **3 seconden** word je doorgestuurd naar **Leverancier Details** van *De Bron* (waar de gegevens ongewijzigd zijn gebleven).
 
 ---
 
-## Gerealiseerde User Stories (Opdracht 1)
+## Gerealiseerde User Stories (Opdracht 1 & 2)
 
-### User Story 1: Inzien leveringsinformatie product
-* **Scenario 01 (Mintnopjes - Id 1):** Toont leveranciergegevens en leveringshistorie gesorteerd op `DatumLevering` oplopend.
-* **Scenario 02 (Winegums - Id 10):** Toont melding geen voorraad aanwezig en stuurt na 4 seconden door naar *Overzicht Magazijn Jamin*.
-
-### User Story 2: Inzien allergeneninformatie van product
-* **Scenario 01 (Zoute Ruitjes - Id 13):** Toont allergenen gesorteerd op `Naam` oplopend.
-* **Scenario 02 (Cola Flesjes - Id 5):** Toont melding dat er geen allergenen aanwezig zijn en stuurt na 4 seconden door naar *Overzicht Magazijn Jamin*.
+* **Opdracht 2 - User Story 01:** Overzicht leveranciers met het aantal verschillende producten aflopend gesorteerd (`/leveranciers`) en detailscherm *Geleverde producten* (`/leveranciers/{id}/producten`) met 3-seconden redirect bij *Quality Street*.
+* **Opdracht 2 - User Story 02:** Toevoegen nieuwe productlevering (`/leveranciers/{levId}/producten/{prodId}/levering`) met voorraadverhoging voor *Mintnopjes* (`Venco`) en 4-seconden foutmelding voor inactief product *Winegums* (`Basset`).
+* **Opdracht 1 - User Story 01 & 02:** Overzicht Magazijn Jamin (`/magazijn`), Leveringsinformatie en Allergeneninformatie.
 
 ---
 
-## Database, Stored Procedures & Specificatietabellen
+## Database, Stored Procedures & Documentatie
 
-De database `jamin` bevat de zes vereiste specificatietabellen en vijf Stored Procedures in `db/jamin.sql` (en `db/stored_procedures.sql`), gedocumenteerd in `docs/Database Specificatie Tabel.md`:
-1. `Product` (`Id`, `Naam`, `Barcode` + systeemvelden; *Winegums* heeft `IsActief = 0`)
-2. `Allergeen` (`Id`, `Naam`, `Omschrijving` + systeemvelden)
-3. `Leverancier` (`Id`, `Naam`, `ContactPersoon`, `LeverancierNummer`, `Mobiel` + systeemvelden; inclusief *Quality Street*)
-4. `Magazijn` (`Id`, `ProductId` [FK], `VerpakkingsEenheid`, `AantalAanwezig` + systeemvelden)
-5. `ProductPerAllergeen` (`Id`, `ProductId` [FK], `AllergeenId` [FK] + systeemvelden)
-6. `ProductPerLeverancier` (`Id`, `LeverancierId` [FK], `ProductId` [FK], `DatumLevering`, `Aantal`, `DatumEerstVolgendeLevering` + systeemvelden)
-
-*Alle tabellen bevatten de verplichte systeemvelden:* `IsActief` (BIT), `Opmerking` (VARCHAR(255)), `DatumAangemaakt` (DATETIME(6)) en `DatumGewijzigd` (DATETIME(6) DEFAULT NOW(6)).
-
----
-
-## Installatie & Uitvoeren
-
-1. **Database & Stored Procedures importeren:**  
-   Importeer `db/jamin.sql` in phpMyAdmin of voer de Laravel migraties en seeder uit:
-   ```bash
-   php artisan migrate:fresh --seed
-   ```
-2. **Build assets & start applicatie:**
-   ```bash
-   npm run build
-   php artisan serve
-   ```
+Alle gevraagde documenten en SQL-scripts bevinden zich in `db/` en `docs/`:
+1. **Create-script database (7 tabellen + data + relaties + systeemvelden):** `db/jamin.sql`
+2. **Create-script Stored Procedures:** `db/stored_procedures.sql`
+3. **Database Specificatie Tabel (7 tabellen):** `docs/Database Specificatie Tabel.md`
+4. **Class-diagram (UML Klassediagram):** `docs/Class Diagram.md`
+5. **Ingevuld Testplan:** `docs/Testplan.md`
+6. **Ingevuld Testrapport:** `docs/Testrapport.md`
 
 ---
 
 ## Inloggegevens
 
-- **E-mailadres:** `magazijn@jamin.nl`
-- **Wachtwoord:** `password`
-- **Rol:** `Magazijnmedewerker`
+| Rol | E-mailadres | Wachtwoord |
+|---|---|---|
+| **Manager** (Opdracht 3) | `manager@jamin.nl` | `password` |
+| **Magazijnmedewerker** (Opdracht 1 & 2) | `magazijn@jamin.nl` | `password` |
 
 ---
 
-## Geautomatiseerde Tests
+## Unit Tests & Feature Tests
 
-Voer de testsuite uit met:
+Voer de volledige testsuite (inclusief de 2 Unit Tests in `tests/Unit/LeverancierUnitTest.php`) uit met:
 ```bash
-php artisan test --filter=LeverancierTest
-php artisan test --filter=MagazijnTest
+php artisan test
 ```
+
+---
+
+## Opgeleverde Documenten Checklist (BE-opdracht 03)
+
+- [x] **1. Class-diagram (klasse-diagram):** `docs/Class Diagram.md`
+- [x] **2. Create-script van de database (7 tabellen + data + relaties):** `db/jamin.sql`
+- [x] **3. Database specificatie tabel:** `docs/Database Specificatie Tabel.md`
+- [x] **4. Create-scripts van de stored procedures:** `db/stored_procedures.sql` & `db/jamin.sql`
+- [x] **5. 2 Unit-tests voor class-methods:** `tests/Unit/LeverancierUnitTest.php`
+- [x] **6. Ingevuld Testplan:** `docs/Testplan.md`
+- [x] **7. Ingevuld Testrapport:** `docs/Testrapport.md`
+- [x] **8. Server-side Pagination (max 4 records op Overzicht Leveranciers + paginatie op alle overzichten)**
