@@ -16,7 +16,7 @@ Route::get('/', function () {
     ]);
 });
 
-Route::middleware(['auth', 'role:Magazijnmedewerker'])->group(function () {
+Route::middleware(['auth', 'role:Magazijnmedewerker,Manager'])->group(function () {
     // Opdracht 1: Overzicht Magazijn Jamin
     Route::get('/magazijn', [MagazijnController::class, 'index'])->name('magazijn.index');
     Route::get('/magazijn/levering/{productId}', [MagazijnController::class, 'levering'])->name('magazijn.levering');
@@ -27,6 +27,13 @@ Route::middleware(['auth', 'role:Magazijnmedewerker'])->group(function () {
     Route::get('/leveranciers/{leverancierId}/producten', [LeverancierController::class, 'producten'])->name('leverancier.producten');
     Route::get('/leveranciers/{leverancierId}/producten/{productId}/levering', [LeverancierController::class, 'createLevering'])->name('leverancier.levering.create');
     Route::post('/leveranciers/{leverancierId}/producten/{productId}/levering', [LeverancierController::class, 'storeLevering'])->name('leverancier.levering.store');
+
+    // Opdracht 3: User Story 1 (Wijzigen Leveranciers met Server-side Pagination max 4)
+    Route::get('/wijzigen-leveranciers', [LeverancierController::class, 'wijzigenIndex'])->name('leverancier.wijzigen.index');
+    Route::get('/wijzigen-leveranciers/{leverancierId}', [LeverancierController::class, 'details'])->name('leverancier.wijzigen.details');
+    Route::get('/wijzigen-leveranciers/{leverancierId}/wijzig', [LeverancierController::class, 'edit'])->name('leverancier.wijzigen.edit');
+    Route::post('/wijzigen-leveranciers/{leverancierId}/wijzig', [LeverancierController::class, 'update'])->name('leverancier.wijzigen.update');
+    Route::put('/wijzigen-leveranciers/{leverancierId}/wijzig', [LeverancierController::class, 'update'])->name('leverancier.wijzigen.update.put');
 });
 
 Route::get('/dashboard', function () {
