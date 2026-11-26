@@ -1,8 +1,10 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import Pagination from '@/Components/Pagination';
 
-export default function Index({ auth, products }) {
+export default function Index({ auth, products, paginatedProducts, pagination }) {
+    const displayedProducts = paginatedProducts || products;
     const content = (
         <div className="py-8">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -64,8 +66,8 @@ export default function Index({ auth, products }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-200 bg-white dark:divide-zinc-800 dark:bg-zinc-900">
-                                {products && products.length > 0 ? (
-                                    products.map((product) => {
+                                {displayedProducts && displayedProducts.length > 0 ? (
+                                    displayedProducts.map((product) => {
                                         const formattedKg = product.VerpakkingsEenheid
                                             ? `${String(product.VerpakkingsEenheid).replace('.', ',')} kg`
                                             : '-';
@@ -143,6 +145,8 @@ export default function Index({ auth, products }) {
                         </table>
                     </div>
                 </div>
+
+                <Pagination pagination={pagination} baseUrl="/magazijn" />
             </div>
         </div>
     );

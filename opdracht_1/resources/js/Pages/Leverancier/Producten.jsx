@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import Pagination from '@/Components/Pagination';
 
-export default function Producten({ auth, leverancier, producten, hasProducts }) {
+export default function Producten({ auth, leverancier, producten, paginatedProducten, pagination, hasProducts }) {
+    const displayedProducten = paginatedProducten || producten;
     const [secondsLeft, setSecondsLeft] = useState(3);
 
     // User Story 1 - Scenario 02: Indien het bedrijf nog geen producten heeft geleverd,
@@ -108,7 +110,7 @@ export default function Producten({ auth, leverancier, producten, hasProducts })
                             </thead>
                             <tbody className="divide-y divide-gray-200 bg-white dark:divide-zinc-800 dark:bg-zinc-900">
                                 {hasProducts ? (
-                                    producten.map((prod) => (
+                                    displayedProducten.map((prod) => (
                                         <tr
                                             key={prod.id}
                                             className="transition hover:bg-blue-50/30 dark:hover:bg-zinc-800/60"
@@ -178,6 +180,10 @@ export default function Producten({ auth, leverancier, producten, hasProducts })
                         </table>
                     </div>
                 </div>
+
+                {hasProducts && (
+                    <Pagination pagination={pagination} baseUrl={`/leveranciers/${leverancier.id}/producten`} />
+                )}
 
                 {/* Bottom Right Terug & Home Buttons according to Wireframe-02 & Wireframe-03 */}
                 <div className="mt-6 flex justify-end gap-3">

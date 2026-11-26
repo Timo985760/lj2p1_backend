@@ -1,8 +1,10 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import Pagination from '@/Components/Pagination';
 
-export default function Index({ auth, leveranciers }) {
+export default function Index({ auth, leveranciers, paginatedLeveranciers, pagination }) {
+    const displayedLeveranciers = paginatedLeveranciers || leveranciers;
     const content = (
         <div className="py-8">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -55,8 +57,8 @@ export default function Index({ auth, leveranciers }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-200 bg-white dark:divide-zinc-800 dark:bg-zinc-900">
-                                {leveranciers && leveranciers.length > 0 ? (
-                                    leveranciers.map((lev) => (
+                                {displayedLeveranciers && displayedLeveranciers.length > 0 ? (
+                                    displayedLeveranciers.map((lev) => (
                                         <tr
                                             key={lev.Id}
                                             className="transition hover:bg-blue-50/40 dark:hover:bg-zinc-800/60"
@@ -113,6 +115,9 @@ export default function Index({ auth, leveranciers }) {
                         </table>
                     </div>
                 </div>
+
+                {/* Server-side Pagination (max 4 records per pagina) */}
+                <Pagination pagination={pagination} baseUrl="/leveranciers" />
 
                 {/* Bottom Right Home Button according to Wireframe-01 */}
                 <div className="mt-6 flex justify-end">

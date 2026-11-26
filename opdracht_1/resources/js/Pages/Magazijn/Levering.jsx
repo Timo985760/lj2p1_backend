@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import Pagination from '@/Components/Pagination';
 
-export default function Levering({ auth, product, leverancier, leveringen, hasStock, verwachteLevering }) {
+export default function Levering({ auth, product, leverancier, leveringen, paginatedLeveringen, pagination, hasStock, verwachteLevering }) {
+    const displayedLeveringen = paginatedLeveringen || leveringen;
     const [secondsLeft, setSecondsLeft] = useState(4);
 
     // Scenario 02: Indien er geen voorraad aanwezig is, na 4 seconden doorverwijzen naar Overzicht Magazijn Jamin
@@ -94,8 +96,8 @@ export default function Levering({ auth, product, leverancier, leveringen, hasSt
                         <tbody className="divide-y divide-gray-200 bg-white dark:divide-zinc-800 dark:bg-zinc-900">
                             {hasStock ? (
                                 // Scenario 01: Producten voorradig -> toon leveringen gesorteerd op DatumLevering oplopend
-                                leveringen && leveringen.length > 0 ? (
-                                    leveringen.map((lev) => (
+                                displayedLeveringen && displayedLeveringen.length > 0 ? (
+                                    displayedLeveringen.map((lev) => (
                                         <tr key={lev.id} className="transition hover:bg-blue-50/30 dark:hover:bg-zinc-800/60">
                                             <td className="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-medium text-gray-900 dark:text-zinc-100">
                                                 {lev.productNaam}
@@ -140,6 +142,10 @@ export default function Levering({ auth, product, leverancier, leveringen, hasSt
                         </tbody>
                     </table>
                 </div>
+
+                {hasStock && (
+                    <Pagination pagination={pagination} baseUrl={`/magazijn/levering/${product.id}`} />
+                )}
             </div>
         </div>
     );

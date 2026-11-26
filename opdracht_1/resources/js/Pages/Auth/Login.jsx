@@ -31,25 +31,49 @@ export default function Login({ status, canResetPassword }) {
                 </div>
             )}
 
-            <div className="mb-5 rounded-lg border border-pink-200 bg-pink-50/70 p-3.5 text-xs text-pink-900 dark:border-pink-900/40 dark:bg-pink-950/40 dark:text-pink-200">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <span className="font-bold">Magazijnmedewerker account:</span>
-                        <div className="mt-0.5 text-gray-700 dark:text-pink-300/80">magazijn@jamin.nl / password</div>
+            <div className="mb-5 space-y-2.5">
+                <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-3 text-xs text-indigo-900 dark:border-indigo-900/40 dark:bg-indigo-950/40 dark:text-indigo-200">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <span className="font-bold">Manager account (Opdracht 3):</span>
+                            <div className="mt-0.5 text-gray-700 dark:text-indigo-300/80">manager@jamin.nl / password</div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setData((prev) => ({
+                                    ...prev,
+                                    email: 'manager@jamin.nl',
+                                    password: 'password',
+                                }));
+                            }}
+                            className="rounded bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                        >
+                            Vul Manager in
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setData((prev) => ({
-                                ...prev,
-                                email: 'magazijn@jamin.nl',
-                                password: 'password',
-                            }));
-                        }}
-                        className="rounded bg-pink-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-pink-700"
-                    >
-                        Ingevuld
-                    </button>
+                </div>
+
+                <div className="rounded-lg border border-pink-200 bg-pink-50/70 p-3 text-xs text-pink-900 dark:border-pink-900/40 dark:bg-pink-950/40 dark:text-pink-200">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <span className="font-bold">Magazijnmedewerker account (Opdracht 1 & 2):</span>
+                            <div className="mt-0.5 text-gray-700 dark:text-pink-300/80">magazijn@jamin.nl / password</div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setData((prev) => ({
+                                    ...prev,
+                                    email: 'magazijn@jamin.nl',
+                                    password: 'password',
+                                }));
+                            }}
+                            className="rounded bg-pink-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-pink-700"
+                        >
+                            Vul Magazijn in
+                        </button>
+                    </div>
                 </div>
             </div>
 

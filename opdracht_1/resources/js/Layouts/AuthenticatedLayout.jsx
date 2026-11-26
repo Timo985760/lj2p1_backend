@@ -31,19 +31,25 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Dashboard
                                 </NavLink>
-                                {user.rolename === 'Magazijnmedewerker' && (
+                                {(user.rolename === 'Magazijnmedewerker' || user.rolename === 'Manager') && (
                                     <>
                                         <NavLink
-                                            href="/magazijn"
-                                            active={window.location.pathname.startsWith('/magazijn')}
+                                            href="/wijzigen-leveranciers"
+                                            active={window.location.pathname.startsWith('/wijzigen-leveranciers')}
                                         >
-                                            Overzicht Magazijn Jamin
+                                            Wijzigen Leveranciers
                                         </NavLink>
                                         <NavLink
                                             href="/leveranciers"
                                             active={window.location.pathname.startsWith('/leveranciers')}
                                         >
                                             Overzicht Leveranciers
+                                        </NavLink>
+                                        <NavLink
+                                            href="/magazijn"
+                                            active={window.location.pathname.startsWith('/magazijn')}
+                                        >
+                                            Overzicht Magazijn Jamin
                                         </NavLink>
                                     </>
                                 )}
@@ -152,19 +158,25 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Dashboard
                         </ResponsiveNavLink>
-                        {user.rolename === 'Magazijnmedewerker' && (
+                        {(user.rolename === 'Magazijnmedewerker' || user.rolename === 'Manager') && (
                             <>
                                 <ResponsiveNavLink
-                                    href="/magazijn"
-                                    active={window.location.pathname.startsWith('/magazijn')}
+                                    href="/wijzigen-leveranciers"
+                                    active={window.location.pathname.startsWith('/wijzigen-leveranciers')}
                                 >
-                                    Overzicht Magazijn Jamin
+                                    Wijzigen Leveranciers
                                 </ResponsiveNavLink>
                                 <ResponsiveNavLink
                                     href="/leveranciers"
                                     active={window.location.pathname.startsWith('/leveranciers')}
                                 >
                                     Overzicht Leveranciers
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href="/magazijn"
+                                    active={window.location.pathname.startsWith('/magazijn')}
+                                >
+                                    Overzicht Magazijn Jamin
                                 </ResponsiveNavLink>
                             </>
                         )}

@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import Pagination from '@/Components/Pagination';
 
-export default function Allergenen({ auth, product, allergenen, hasAllergens }) {
+export default function Allergenen({ auth, product, allergenen, paginatedAllergenen, pagination, hasAllergens }) {
+    const displayedAllergenen = paginatedAllergenen || allergenen;
     const [secondsLeft, setSecondsLeft] = useState(4);
 
     // Scenario 02: Indien er geen allergenen zijn, na 4 seconden doorverwijzen naar Overzicht Magazijn Jamin
@@ -75,8 +77,8 @@ export default function Allergenen({ auth, product, allergenen, hasAllergens }) 
                         <tbody className="divide-y divide-gray-200 bg-white dark:divide-zinc-800 dark:bg-zinc-900">
                             {hasAllergens ? (
                                 // Scenario 01: Product bevat allergenen -> toon rijen gesorteerd op Naam oplopend
-                                allergenen && allergenen.length > 0 ? (
-                                    allergenen.map((alg) => (
+                                displayedAllergenen && displayedAllergenen.length > 0 ? (
+                                    displayedAllergenen.map((alg) => (
                                         <tr key={alg.id} className="transition hover:bg-red-50/30 dark:hover:bg-zinc-800/60">
                                             <td className="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-semibold text-gray-900 dark:text-zinc-100">
                                                 {alg.naam}
@@ -109,6 +111,10 @@ export default function Allergenen({ auth, product, allergenen, hasAllergens }) 
                         </tbody>
                     </table>
                 </div>
+
+                {hasAllergens && (
+                    <Pagination pagination={pagination} baseUrl={`/magazijn/allergenen/${product.id}`} />
+                )}
             </div>
         </div>
     );
