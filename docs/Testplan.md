@@ -1,101 +1,148 @@
-# Testplan - BE-opdracht 03 (Wijzigen Leverancier)
+# Testplan van Jamin - Wijzigen Leverancier (Opdracht 3)
 
-**Auteur:** Timo Swart  
-**Studentnummer:** 985760  
-**Klas:** IO-SD-2509AB  
-**Datum:** 04-11-2026  
-**Project:** Jamin MVC Applicatie - BE-opdracht 03  
-
----
-
-## 1. Inleiding & Testdoel
-
-Dit testplan beschrijft de functionele systeemtests (acceptatietests) en geautomatiseerde unit-/feature-tests voor **User Story 01: Wijzigen leverancier** van **BE-opdracht 03**.  
-Het doel is te verifiëren dat:
-1. Een ingelogde Manager via de Manager homepage naar het scherm **Overzicht Leveranciers** (`Wireframe-02`) kan navigeren.
-2. Op het scherm **Overzicht Leveranciers** server-side pagination is toegepast met maximaal **4 records per pagina**.
-3. **Scenario 01 (Astra Sweets):** De manager de gegevens (`Mobiel: 06-39398825` en `Straatnaam: Den Dolderlaan`) succesvol kan wijzigen, de melding *"De wijzigingen zijn doorgevoerd"* te zien krijgt en na 3 seconden terugkeert naar **Leverancier Details** (`Wireframe-03`).
-4. **Scenario 02 (De Bron):** Bij het wijzigen van `Mobiel: 06-39398825` voor leverancier **De Bron** een technische storing optreedt met de exacte melding *"Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens"*, waarna de gebruiker na 3 seconden terugkeert naar **Leverancier Details** zonder dat de gegevens zijn aangepast.
-5. De twee geautomatiseerde **Unit Tests** en **Feature Tests** slagen via PHPUnit.
+**Naam tester:** Timo Swart  
+**Scrumteam:** Timo Swart, Tom Sanders, Kevin Simon en Hans Odijk  
+**Naam ontwikkelaar:** Timo Swart  
+**Datum:** 29-11-2026  
+**Versie:** 0.1.1  
 
 ---
 
-## 2. Testomgeving & Randvoorwaarden
+## Versiebeheer
 
-* **Besturingssysteem:** Windows 11
-* **Webserver & Runtime:** PHP 8.3+ / Laravel MVC Framework
-* **Database:** MySQL (`Jamin`) geladen met `db/jamin.sql` en `db/stored_procedures.sql`
-* **Testaccount Manager:** `manager@jamin.nl` / wachtwoord: `password` (rol: `Manager`)
-* **Testaccount Magazijnmedewerker:** `magazijn@jamin.nl` / wachtwoord: `password` (rol: `Magazijnmedewerker`)
-
----
-
-## 3. Testformulieren
-
-### Testformulier 01: User Story 01 - Scenario 01 (Leveranciergegevens succesvol wijzigen - Astra Sweets)
-
-| Veld | Beschrijving |
-|---|---|
-| **Testcase ID** | TC-01 |
-| **User Story** | User Story 01: Wijzigen leverancier |
-| **Scenario** | Scenario_01: Ik kan leveranciergegevens wijzigen |
-| **Precondities** | Database `Jamin` is geïnitialiseerd met de 7 specificatietabellen. Gebruiker is ingelogd als Manager (`manager@jamin.nl`). |
-
-| Stap | Actie / Handeling | Testdata | Verwacht Resultaat |
+| Versie | Datum | Beschrijving | Door |
 |---|---|---|---|
-| 1 | Ga naar de Manager homepage (`/dashboard`) en klik op de link **Wijzigen Leveranciers** (`Wireframe-01`). | - | Pagina **Overzicht Leveranciers** (`Wireframe-02`) wordt geopend op `/wijzigen-leveranciers`. |
-| 2 | Controleer het aantal getoonde leveranciers op pagina 1. | `page=1` | Er worden maximaal **4 leveranciers** getoond (`Venco`, `Astra Sweets`, `Haribo`, `Basset`) en paginatieknoppen naar pagina 2 zijn zichtbaar. |
-| 3 | Klik op het **pen-icoon** in de kolom *Leverancier Details* bij **Astra Sweets**. | `LeverancierId = 2` | Pagina **Leverancier Details** (`Wireframe-03`) opent met de gegevens van *Astra Sweets* (`Mobiel: 06-39398734`, `Straatnaam: Den Dolderpad`). |
-| 4 | Klik op de knop **Wijzig**. | - | Pagina **Wijzig Leveranciergegevens** (`Wireframe-04`) opent met een vooraf ingevuld formulier van *Astra Sweets*. |
-| 5 | Wijzig het veld **Mobiel** en het veld **Straatnaam** en klik op **Sla op**. | `Mobiel = 06-39398825`<br>`Straatnaam = Den Dolderlaan` | De melding **"De wijzigingen zijn doorgevoerd"** verschijnt op het scherm. |
-| 6 | Wacht 3 seconden. | `Timer = 3s` | De pagina stuurt na 3 seconden automatisch door naar **Leverancier Details** van *Astra Sweets* en toont `Mobiel: 06-39398825` en `Straatnaam: Den Dolderlaan`. |
+| 0.1 | 26-11-2026 | Initiële opzet van testplan voor Opdracht 3 | Timo Swart |
+| 0.1.1 | 29-11-2026 | Testplan geüniformeerd conform SmilePro-standaard met alle testcasussen | Timo Swart |
 
 ---
 
-### Testformulier 02: User Story 01 - Scenario 02 (Leveranciergegevens wijzigen mislukt - De Bron)
-
-| Veld | Beschrijving |
-|---|---|
-| **Testcase ID** | TC-02 |
-| **User Story** | User Story 01: Wijzigen leverancier |
-| **Scenario** | Scenario_02: Ik kan niet leveranciergegevens wijzigen |
-| **Precondities** | Database `Jamin` is geïnitialiseerd. Gebruiker is ingelogd als Manager (`manager@jamin.nl`). |
-
-| Stap | Actie / Handeling | Testdata | Verwacht Resultaat |
-|---|---|---|---|
-| 1 | Klik op de link **Wijzigen Leveranciers** op de Manager homepage (`Wireframe-01`). | - | Pagina **Overzicht Leveranciers** (`Wireframe-02`) opent met server-side pagination (max 4 records op pagina 1). |
-| 2 | Klik in de paginatiebalk op pagina **2** (of **Volgende**). | `page=2` | Pagina 2 toont de overige 2 leveranciers: **De Bron** en **Quality Street**. |
-| 3 | Klik op het **pen-icoon** in de kolom *Leverancier Details* bij **De Bron**. | `LeverancierId = 5` | Pagina **Leverancier Details** (`Wireframe-03`) van *De Bron* wordt getoond (`Mobiel: 06-34291234`, `Straatnaam: Leon van Bonstraat`). |
-| 4 | Klik op de knop **Wijzig**. | - | Pagina **Wijzig Leveranciergegevens** (`Wireframe-04`) opent met alle te wijzigen velden van *De Bron*. |
-| 5 | Verander het veld **Mobiel** en klik op de knop **Sla op**. | `Mobiel = 06-39398825` | De foutmelding **"Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens"** wordt getoond. |
-| 6 | Wacht 3 seconden. | `Timer = 3s` | De gebruiker wordt na 3 seconden automatisch doorgestuurd naar **Leverancier Details** van *De Bron*. Het veld `Mobiel` staat nog steeds op de originele waarde `06-34291234`. |
+## Inhoudsopgave
+1. [Versiebeheer](#versiebeheer)
+2. [Inleiding](#inleiding)
+3. [Planning en control](#planning-en-control)
+4. [Voor testomgeving](#voor-testomgeving)
+5. [Beschrijving rol Tester](#beschrijving-rol-tester)
+6. [User stories](#user-stories)
+7. [Testscenario’s (acceptatiecriteria)](#testscenarios-acceptatiecriteria)
+8. [Testcasussen](#testcasussen)
 
 ---
 
-### Testformulier 03: Server-side Pagination op Overzichtspagina's
-
-| Veld | Beschrijving |
-|---|---|
-| **Testcase ID** | TC-03 |
-| **Onderdeel** | Requirement 8 & Stap 14: Server-side pagination (max 4 records op Overzicht Leveranciers) |
-| **Precondities** | Er staan 6 actieve leveranciers in de tabel `Leverancier`. |
-
-| Stap | Actie / Handeling | Testdata | Verwacht Resultaat |
-|---|---|---|---|
-| 1 | Open `/wijzigen-leveranciers?page=1`. | `page = 1`, `perPage = 4` | Toont exact 4 records (record 1 t/m 4) en geeft `currentPage = 1`, `totalPages = 2`, `total = 6` terug. |
-| 2 | Open `/wijzigen-leveranciers?page=2`. | `page = 2`, `perPage = 4` | Toont exact 2 records (record 5 t/m 6: *De Bron* en *Quality Street*) en geeft `currentPage = 2`, `totalPages = 2` terug. |
+## Inleiding:
+Dit document is geschreven voor de product-owner, testers en ontwikkelaars.  
+In dit document worden de procedures beschreven bij het testen van **BE-opdracht 03: Wijzigen leverancier**. Het doel is te borgen dat alle functionaliteiten (navigatie, server-side paginatie, wireframes, 3-seconden redirects en foutafhandeling) voldoen aan de gestelde acceptatiecriteria.
 
 ---
 
-### Testformulier 04: Geautomatiseerde Unit Tests (OOP Class Methods)
+## Planning en control
+De gebruikte testen zijn:  
+**Functionele test door de tester**  
+De tester is verantwoordelijk voor het uitvoeren van de functionele test die zijn gebaseerd op de acceptatiecriteria van de User Stories.
 
-| Veld | Beschrijving |
-|---|---|
-| **Testcase ID** | TC-04 |
-| **Onderdeel** | Requirement 5 & Stap 7: 2 Unit Tests voor class-methods |
-| **Testbestand** | `tests/Unit/LeverancierUnitTest.php` |
+| Activiteit | Document | Verantwoording | Individueel/Groep | Einddatum |
+|---|---|---|---|---|
+| Maken testcases | Testplan | Tester | Individueel | 26-11-2026 |
+| Maken testscenario’s | Testplan | Tester | Individueel | 26-11-2026 |
+| Maken testformulier | Testplan | Tester | Individueel | 26-11-2026 |
+| Uitvoeren test | Invullen testformulieren en proces verbaal | Tester | Individueel | 29-11-2026 |
+| Conclusie trekken | Testrapport | Tester | Individueel | 29-11-2026 |
+| Bevindingen: Bugs, ontbrekende scenario’s en nieuwe user stories | Testrapport | Tester | Individueel | 29-11-2026 |
 
-| Unit Test | Geteste Class & Method | Input / Testdata | Verwacht Resultaat |
+---
+
+## Voor testomgeving:
+Indien een van de klanteisen ontbreekt dan wordt het product niet geaccepteerd.  
+* **Testaccounts:** Manager (`manager@jamin.nl` / `password`), Magazijnmedewerker (`magazijn@jamin.nl` / `password`).  
+* **Database:** `Jamin` met MySQL Stored Procedures (`sp_GetLeveranciersPaginated`, `sp_UpdateLeverancier`).
+
+---
+
+## Beschrijving rol Tester:
+De testers zijn degene die verantwoordelijk zijn voor:
+- De te testen producten.
+- Testformulieren, Testplan en testrapport.
+- Uitvoeren tests.
+
+---
+
+## User stories
+
+### Feature: Leveranciersbeheer (Opdracht 3)
+#### Userstory 01: Wijzigen leverancier
+**Als** manager  
+**Wil ik** leveranciergegevens kunnen wijzigen  
+**Zodat** ik alle leveranciergegevens up-to-date kan houden.  
+
+---
+
+## Testscenario’s (acceptatiecriteria)
+
+### Scenario: Succesvol wijzigen leveranciergegevens (Astra Sweets)
+**Gegeven** ik bevind mij op de Manager homepagina  
+**En** ik navigeer naar het overzicht Wijzigen Leveranciers  
+**En** ik klik op het pen-icoon bij leverancier Astra Sweets  
+**En** ik klik op de knop Wijzig  
+**Wanneer** ik Mobiel wijzig in `06-39398825` en Straatnaam in `Den Dolderlaan`  
+**En** ik het formulier verzend via de knop Sla Op  
+**Dan** zie ik de melding *"De wijzigingen zijn doorgevoerd"*  
+**En** word ik na 3 seconden automatisch doorgestuurd naar het scherm Leverancier Details van Astra Sweets  
+**En** zijn de gegevens in de database en op het scherm bijgewerkt.  
+
+### Scenario: Wijzigen leveranciergegevens mislukt door technische storing (De Bron)
+**Gegeven** ik bevind mij op het scherm Wijzigen Leveranciers op pagina 2  
+**En** ik klik op het pen-icoon bij leverancier De Bron  
+**En** ik klik op de knop Wijzig  
+**Wanneer** ik Mobiel wijzig in `06-39398825`  
+**En** ik het formulier verzend via de knop Sla Op  
+**Dan** zie ik de foutmelding *"Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens"*  
+**En** word ik na 3 seconden automatisch doorgestuurd naar het scherm Leverancier Details van De Bron  
+**En** zijn de gegevens in de database ongewijzigd gebleven (`Mobiel: 06-34291234`).  
+
+### Scenario: Server-side paginatie op Overzicht Leveranciers
+**Gegeven** er zijn 6 actieve leveranciers in het systeem geregistreerd  
+**Wanneer** ik navigeer naar `/wijzigen-leveranciers`  
+**Dan** toont pagina 1 maximaal 4 leveranciers  
+**En** toont pagina 2 de resterende 2 leveranciers  
+**En** werken de knoppen Vorige, Volgende en paginanummers correct.  
+
+---
+
+## Testcasussen
+
+### User Story 1: Wijzigen leverancier
+**Datum:** 29-11-2026 | **Naam Tester:** Timo Swart  
+
+#### Testscenario: Succesvol wijzigen leveranciergegevens (Astra Sweets)
+**Gegeven:** Ik kan succesvol leveranciergegevens wijzigen in het systeem.  
+**Resultaat:** Ik zie de bevestigingsmelding en na 3 seconden worden de bijgewerkte gegevens getoond.  
+
+| TestId | Ik doe | Ik zie | Ik verwacht |
 |---|---|---|---|
-| **Unit Test 1** | `LeverancierProvider::paginateArray()` & `LeverancierModel::getLeveranciersPaginated()` | Pagina 1 (`perPage = 4`) en Pagina 2 (`perPage = 4`) op collectie van 6 leveranciers | Pagina 1 retourneert exact 4 records; Pagina 2 retourneert exact 2 records; metadata `totalPages = 2`, `total = 6`. |
-| **Unit Test 2** | `LeverancierModel::updateLeverancier()` | Scenario 01 (`Astra Sweets`, `Id = 2`, `Mobiel = 06-39398825`, `Straat = Den Dolderlaan`) vs Scenario 02 (`De Bron`, `Id = 5`, `Mobiel = 06-39398825`) | Retourneert `true` voor *Astra Sweets* (gegevens in DB bijgewerkt) en retourneert `false` voor *De Bron* (gegevens in DB ongewijzigd). |
+| **1** | Ik log in als manager (`manager@jamin.nl`) en klik op de link 'Wijzigen Leveranciers' op de Manager homepage (`Wireframe-01`). | Pagina Overzicht Leveranciers (`Wireframe-02`) opent met tabel en paginatie. | Dat ik direct word doorgestuurd naar `/wijzigen-leveranciers`. |
+| **2** | Ik klik op het pen-icoon bij leverancier Astra Sweets (`Id = 2`) en klik op de knop 'Wijzig' (`Wireframe-03`). | Het formulier 'Wijzig Leveranciergegevens' (`Wireframe-04`) opent met alle huidige gegevens ingevuld. | Dat het formulier opent met `Mobiel: 06-39398734` en `Straat: Den Dolderpad`. |
+| **3** | Ik wijzig `Mobiel` in `06-39398825` en `Straatnaam` in `Den Dolderlaan` en klik op de knop 'Sla Op'. | De melding *"De wijzigingen zijn doorgevoerd"* verschijnt en na 3 seconden word ik doorgestuurd naar Leverancier Details met de nieuwe gegevens. | Dat de gegevens in de database zijn bijgewerkt en na 3s zichtbaar zijn in het detailscherm. |
+
+---
+
+#### Testscenario: Wijzigen leveranciergegevens mislukt door technische storing (De Bron)
+**Gegeven:** Ik kan niet leveranciergegevens wijzigen bij leverancier De Bron wegens een gesimuleerde technische storing.  
+**Resultaat:** Ik zie een duidelijke foutmelding en de data in de database blijft intact.  
+
+| TestId | Ik doe | Ik zie | Ik verwacht |
+|---|---|---|---|
+| **4** | Ik navigeer via de paginatie naar pagina 2 en klik op het pen-icoon bij leverancier De Bron (`Id = 5`). | Leverancier Details van De Bron opent met `Mobiel: 06-34291234` en `Straat: Leon van Bonstraat`. | Dat de details van De Bron correct worden getoond. |
+| **5** | Ik klik op 'Wijzig', wijzig `Mobiel` in `06-39398825` en klik op 'Sla Op'. | De foutmelding *"Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens"* verschijnt. | Dat de storing wordt opgemerkt en de exacte foutmelding verschijnt. |
+| **6** | Ik wacht 3 seconden op de automatische doorverwijzing. | Na 3 seconden word ik doorgestuurd naar Leverancier Details. Het veld Mobiel staat nog steeds op `06-34291234`. | Dat de gegevens niet zijn gewijzigd in de database en de originele gegevens getoond blijven. |
+
+---
+
+#### Testscenario: Server-side paginatie op Overzicht Leveranciers
+**Gegeven:** Het systeem past server-side paginatie toe met maximaal 4 records per pagina.  
+**Resultaat:** Pagina 1 toont 4 records, pagina 2 toont 2 records.  
+
+| TestId | Ik doe | Ik zie | Ik verwacht |
+|---|---|---|---|
+| **7** | Ik navigeer naar `/wijzigen-leveranciers?page=1`. | Er worden 4 leveranciers getoond (*Venco*, *Astra Sweets*, *Haribo*, *Basset*) en 'Pagina 1 van 2 — Totaal 6 records'. | Dat maximaal 4 leveranciers getoond worden en Vorige disabled is. |
+| **8** | Ik klik op paginanummer '2' of de knop 'Volgende »'. | Pagina 2 opent en toont 2 leveranciers (*De Bron*, *Quality Street*). Knop 'Volgende »' is disabled. | Dat pagina 2 exact 2 records toont en 'Volgende »' niet aanklikbaar is. |
+| **9** | Ik klik op de knop '« Vorige' op pagina 2. | Ik keer terug naar pagina 1 met de eerste 4 leveranciers. | Dat de knop '« Vorige' mij terugbrengt naar pagina 1. |

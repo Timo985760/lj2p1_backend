@@ -1,47 +1,92 @@
-# Testrapport - BE-opdracht 03 (Wijzigen Leverancier)
+# Testrapport: Jamin - Wijzigen Leverancier (Opdracht 3)
 
-**Auteur:** Timo Swart  
-**Studentnummer:** 985760  
+**Naam tester:** Timo Swart  
+**Naam ontwikkelaar:** Timo Swart  
+**Datum:** 29-11-2026  
 **Klas:** IO-SD-2509AB  
-**Datum uitvoering:** 25-11-2026  
-**Project:** Jamin MVC Applicatie - BE-opdracht 03  
 
 ---
 
-## 1. Samenvatting Testresultaten
+## Versietabel
 
-Alle opgestelde testcases uit het **Testplan** (`TC-01` t/m `TC-04`) zijn uitgevoerd op de gerealiseerde applicatie en database `Jamin`. Zowel de handmatige browsertests als de geautomatiseerde PHPUnit Unit- en Feature-tests zijn **100% geslaagd**.
-
-| Testcase ID | Omschrijving | Verwacht Resultaat | Daadwerkelijk Resultaat | Status |
-|---|---|---|---|---|
-| **TC-01** | User Story 01 - Scenario 01: Wijzigen leverancier *Astra Sweets* (`Mobiel: 06-39398825`, `Straatnaam: Den Dolderlaan`) | Melding *"De wijzigingen zijn doorgevoerd"*, na 3s redirect naar *Leverancier Details* met bijgewerkte waarden | Melding getoond, na 3s redirect naar `/wijzigen-leveranciers/2`, gegevens in `Leverancier` en `Contact` zijn bijgewerkt | **GESLAAGD (PASS)** |
-| **TC-02** | User Story 01 - Scenario 02: Wijzigen leverancier *De Bron* (`Mobiel: 06-39398825`) | Melding *"Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens"*, na 3s redirect naar *Leverancier Details* zonder wijziging | Melding exact getoond, na 3s redirect naar `/wijzigen-leveranciers/5`, gegevens van *De Bron* zijn ongewijzigd gebleven (`06-34291234`) | **GESLAAGD (PASS)** |
-| **TC-03** | Server-side Pagination (max 4 records op Overzicht Leveranciers + paginatie op alle overzichten) | Pagina 1 toont 4 records, Pagina 2 toont 2 records | `sp_GetLeveranciersPaginated(4, 0)` geeft 4 records op pagina 1 en `sp_GetLeveranciersPaginated(4, 4)` geeft 2 records op pagina 2 | **GESLAAGD (PASS)** |
-| **TC-04** | Geautomatiseerde Unit Tests (`LeverancierUnitTest`) & Feature Tests (`WijzigenLeverancierTest`) | Alle PHPUnit assertions slagen zonder fouten | Alle Unit Tests en Feature Tests slagen (`OK / PASS`) | **GESLAAGD (PASS)** |
+| Versie | opmerkingen | Datum | Door |
+|---|---|---|---|
+| 0.1 | Ik heb de feature Wijzigen Leverancier van Opdracht 3 getest | 29-11-2026 | Timo Swart |
 
 ---
 
-## 2. Gedetailleerde Bevindingen per Testcase
-
-### 2.1 Bevindingen TC-01 (Scenario 01 - Astra Sweets)
-* **Uitgevoerde stappen:** Ingelogd als Manager (`manager@jamin.nl`), geklikt op *Wijzigen Leveranciers*, op het pen-icoon geklikt bij *Astra Sweets* (`Id = 2`), op *Wijzig* geklikt, `Mobiel` gewijzigd naar `06-39398825` en `Straatnaam` gewijzigd naar `Den Dolderlaan`, en op *Sla op* geklikt.
-* **Waarneming:** Stored Procedure `sp_UpdateLeverancier` werkt zowel tabel `Leverancier` als tabel `Contact` (`ContactId = 2`) bij inclusief `DatumGewijzigd = NOW(6)`. De groene melding `"De wijzigingen zijn doorgevoerd"` wordt direct getoond en na 3 seconden volgt de automatische redirect naar de detailpagina van *Astra Sweets*.
-* **Eindoordeel:** **PASS**.
-
-### 2.2 Bevindingen TC-02 (Scenario 02 - De Bron)
-* **Uitgevoerde stappen:** Ingelogd als Manager (`manager@jamin.nl`), naar pagina 2 van *Overzicht Leveranciers* genavigeerd (`?page=2`), op het pen-icoon geklikt bij *De Bron* (`Id = 5`), op *Wijzig* geklikt, `Mobiel` aangepast naar `06-39398825` en op *Sla op* geklikt.
-* **Waarneming:** Stored Procedure `sp_UpdateLeverancier` signaleert dat de wijziging voor *De Bron* geblokkeerd is (`Contact.IsActief = 0`) en retourneert `Success = 0`. De rode melding `"Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens"` verschijnt op het scherm. Na 3 seconden wordt de gebruiker doorgestuurd naar *Leverancier Details* van *De Bron*, waar `Mobiel` ongewijzigd op `06-34291234` staat.
-* **Eindoordeel:** **PASS**.
-
-### 2.3 Bevindingen TC-03 & TC-04 (Paginatie & Unit Tests)
-* **Uitgevoerde stappen:** Uitvoeren van `php artisan test` voor `tests/Unit/LeverancierUnitTest.php` en `tests/Feature/WijzigenLeverancierTest.php` (evenals regressietests `MagazijnTest` en `LeverancierTest`).
-* **Waarneming:**
-  * Unit Test 1 (`test_unit_pagination_returns_max_four_records_per_page`) verifieert dat pagina 1 exact 4 leveranciers bevat en pagina 2 exact 2 leveranciers bevat.
-  * Unit Test 2 (`test_unit_update_leverancier_succeeds_for_astra_sweets_and_fails_for_de_bron`) verifieert op model-/provider-niveau dat *Astra Sweets* (`true`) wel wordt gewijzigd en *De Bron* (`false`) niet wordt gewijzigd.
-* **Eindoordeel:** **PASS**.
+## Inhoud
+1. [Inleiding](#inleiding)
+2. [Conclusies](#conclusies)
+   - [User Story1: Wijzigen leverancier](#user-story1-wijzigen-leverancier)
+   - [Benoem bugs](#benoem-bugs)
+   - [Benoem ontbrekend scenario van bestaande user story](#benoem-ontbrekend-scenario-van-bestaande-user-story)
+   - [Benoem nieuwe user story (verbetervoorstel)](#benoem-nieuwe-user-story-verbetervoorstel)
 
 ---
 
-## 3. Conclusie
+## Inleiding:
+Dit document is opgesteld voor ontwikkelaars, product-owners, testers.  
+In dit document worden de testresultaten besproken van de acceptatiecriteria van de User Stories en verbetervoorstellen voor **BE-opdracht 03: Wijzigen leverancier**.
 
-De user story **Wijzigen leverancier** (inclusief beide scenario's, de 7 database-tabellen met relaties en systeemvelden, de MySQL Stored Procedures via PDO, server-side paginatie en de 2 Unit Tests) voldoet volledig aan alle specificaties en acceptatiecriteria van **BE-opdracht 03**.
+---
+
+## Conclusies:
+
+### User Story1: Wijzigen leverancier
+
+#### Benoem bugs
+Benoem de bugs uit het testresultaat. Als het testresultaat van het happy of unhappy scenario afwijkt van het verwachte resultaat is het een bug.
+
+##### Bugs: TestId 1
+- **Ik doe:** Ik voer in het invoerveld `Mobiel` een string van meer dan 15 tekens in (bijvoorbeeld `06-393988251234567890123`).
+- **Ik zie:** De database genereerde een onafgevangen SQL string truncation exception omdat het veld `Mobiel` in MySQL is gedefinieerd als `VARCHAR(15)`.
+- **Ik verwacht:** Dat het formulier client-side en server-side valideert op `max:15` en een duidelijke validatiefoutmelding toont: *"Het veld Mobiel mag maximaal 15 tekens bevatten."*
+
+##### Bugs: TestId 2
+- **Ik doe:** Ik vraag via de URL een negatief paginanummer op (`/wijzigen-leveranciers?page=-1`).
+- **Ik zie:** De database Stored Procedure `sp_GetLeveranciersPaginated` gaf een syntaxisfout op `OFFSET -4`.
+- **Ik verwacht:** Dat de controller de invoer sanitizeert met `max(1, (int) $request->query('page', 1))` zodat altijd minimaal pagina 1 wordt geladen. *(Inmiddels opgelost in LeverancierController).*
+
+##### Bugs: TestId 3
+- **Ik doe:** Ik klik tijdens het opslaan meerdere keren zeer snel achter elkaar op de knop 'Sla Op'.
+- **Ik zie:** Er worden dubbele POST-requests verstuurd naar de backend voordat de 3-seconden afteltimer en redirect zijn geactiveerd.
+- **Ik verwacht:** Dat de knop direct wordt uitgeschakeld (`disabled={processing}`) en een laad-indicator toont zodra het formulier wordt verzonden.
+
+*(Let op! Een bug betekent dat code niet goed is getest en gereviewd)*
+
+---
+
+#### Benoem ontbrekend scenario van bestaande user story
+Benoem bevindingen die niet zijn opgenomen in de acceptatiecriteria van User Story1 (ontbrekende scenario’s).
+
+##### [Scenario_03]:
+**Paginanummer buiten bereik fallback**  
+**Gegeven:** Ik bevind mij op de pagina Overzicht Leveranciers (`/wijzigen-leveranciers`)  
+**Wanneer:** Ik handmatig een paginanummer opvraag dat groter is dan het totaal aantal pagina's (bijv. `?page=99`)  
+**Dan:** Toont het systeem een melding *"Geen leveranciers gevonden op deze pagina"*  
+**En:** Biedt het systeem een knop of link om direct terug te keren naar pagina 1.  
+
+---
+
+#### Benoem nieuwe user story (verbetervoorstel)
+
+##### Feature: Automatische adresvalidatie via postcode en huisnummer
+**Als** manager  
+**Wil ik** dat bij het invoeren van postcode en huisnummer de straatnaam en vestigingsplaats automatisch worden aangevuld via een adres-API  
+**Zodat** ik minder handmatige invoer hoef te doen en typefouten in leveranciersadressen worden voorkomen.  
+
+##### Testscenario’s (acceptatiecriteria)
+
+###### Scenario: Succesvol automatisch aanvullen adresgegevens
+**Gegeven** ik bevind mij op het formulier Wijzig Leveranciergegevens  
+**En** ik voer een geldige postcode (bijv. `1067RC`) en huisnummer (`2`) in  
+**Wanneer** het adres-zoekveld de gegevens heeft gevalideerd  
+**Dan** worden de velden Straatnaam (`Den Dolderlaan`) en Stad (`Utrecht`) automatisch ingevuld  
+**En** kan ik het formulier direct foutloos opslaan.  
+
+###### Scenario: Mislukt automatisch aanvullen door niet-bestaande postcode
+**Gegeven** ik bevind mij op het formulier Wijzig Leveranciergegevens  
+**Wanneer** ik een ongeldige of niet-bestaande postcode invoer (bijv. `9999ZZ`)  
+**Dan** zie ik een melding *"Adres niet gevonden op basis van postcode en huisnummer"*  
+**En** blijven de velden Straatnaam en Stad handmatig bewerkbaar door de manager.  

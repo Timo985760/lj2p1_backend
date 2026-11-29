@@ -1,113 +1,127 @@
-# Class Diagram (Klassediagram) - Jamin MVC Applicatie (BE-opdracht 03)
+# UML Klassediagram - BE-opdracht 03 (Jamin MVC)
 
 **Auteur:** Timo Swart  
 **Klas:** IO-SD-2509AB  
-**Datum:** 04-11-2026  
+**Datum:** 29-11-2026  
 **Opdracht:** BE-opdracht 03 - Wijzigen Leverancier  
+**Architectuur:** Model-View-Controller (MVC) + Service Provider + PDO & Stored Procedures  
 
 ---
 
-## 1. UML Class Diagram
+## 1. Visueel Klassendiagram (Conform Klassendiagram_example_V3.drawio)
 
-Het onderstaande UML-klassediagram toont de Object-Oriented Programming (OOP) architectuur van de Jamin MVC-applicatie. De applicatie hanteert het **Controller -> Provider -> Model -> PDO** patroon.
+Het bijbehorende Draw.io bestand bevindt zich in [`docs/Klassendiagram.drawio`](Klassendiagram.drawio).
 
 ```mermaid
 classDiagram
     direction TB
 
-    class Controller {
+    class BaseController {
         <<abstract>>
+        #model(string model) object
+        #view(string view, array data) void
     }
 
     class LeverancierController {
         -LeverancierProvider leverancierProvider
-        +__construct(LeverancierProvider leverancierProvider)
-        +index(Request request) Response
-        +producten(Request request, int|string leverancierId) Response
-        +createLevering(int|string leverancierId, int|string productId) Response
-        +storeLevering(Request request, int|string leverancierId, int|string productId) RedirectResponse|Response
+        -LeverancierModel leverancierModel
+        +__construct(LeverancierProvider provider) void
         +wijzigenIndex(Request request) Response
-        +details(int|string leverancierId) Response
-        +edit(int|string leverancierId) Response
-        +update(Request request, int|string leverancierId) Response
-    }
-
-    class MagazijnController {
-        -MagazijnProvider magazijnProvider
-        +__construct(MagazijnProvider magazijnProvider)
-        +index(Request request) Response
-        +levering(Request request, int|string productId) Response
-        +allergenen(Request request, int|string productId) Response
+        +details(int leverancierId) Response
+        +edit(int leverancierId) Response
+        +update(Request request, int leverancierId) Response
     }
 
     class LeverancierProvider {
         -LeverancierModel leverancierModel
-        +__construct(LeverancierModel leverancierModel)
-        +getOverzichtData(int page, int perPage) array
-        +getGeleverdeProductenData(int|string leverancierId, int page, int perPage) array
-        +getLeveringData(int|string leverancierId, int|string productId) array
-        +slaLeveringOp(int|string leverancierId, int|string productId, array validated) array
+        +__construct(LeverancierModel model) void
         +getWijzigenOverzichtData(int page, int perPage) array
-        +getLeverancierDetailsData(int|string leverancierId) array
-        +wijzigLeverancier(int|string leverancierId, array validated) array
+        +getLeverancierDetailsData(int leverancierId) array
+        +wijzigLeverancier(int leverancierId, array data) array
         +paginateArray(array items, int page, int perPage) array
     }
 
-    class MagazijnProvider {
-        -MagazijnModel magazijnModel
-        +__construct(MagazijnModel magazijnModel)
-        +getOverzichtData(int page, int perPage) array
-        +getLeveringData(int|string productId, int page, int perPage) array
-        +getAllergenenData(int|string productId, int page, int perPage) array
-    }
-
     class LeverancierModel {
-        -PDO pdo
-        +__construct()
-        +getAllLeveranciersWithProductCount() array
+        -PDO db
+        -PDOStatement statement
+        +__construct() void
         +getLeveranciersPaginated(int page, int perPage) object
+        +getLeverancierDetailsById(int id) object
+        +updateLeverancier(int id, array data) bool
         +getLeveranciersCount() int
-        +getLeverancierById(int leverancierId) object|null
-        +getLeverancierDetailsById(int leverancierId) object|null
-        +updateLeverancier(int leverancierId, array data) bool
-        +getGeleverdeProductenByLeverancier(int leverancierId) object|null
-        +getProductLeverancierInfo(int leverancierId, int productId) object|null
-        +addProductLevering(int leverancierId, int productId, int aantal, string datumEerstVolgendeLevering) bool
     }
 
-    class MagazijnModel {
-        -PDO pdo
-        +__construct()
-        +getAllProductsWithStock() array
-        +getProductDeliveryInfo(int productId) object|null
-        +getProductAllergensInfo(int productId) object|null
+    class Database {
+        -string dbHost
+        -string dbUser
+        -string dbPass
+        -string dbName
+        -PDOStatement statement
+        -PDO dbHandler
+        +Database() void
+        +query(string sql) object
+        +bind(mixed parameter, mixed value, int type) object
+        +execute() object
+        +resultSet() array
+        +single() object
+        +rowCount() int
     }
 
     class PDO {
-        <<native PHP>>
-        +prepare(string query) PDOStatement
-        +setAttribute(int attribute, mixed value) bool
+        +PDO(string conn, string dbUser, string dbPass, array options) void
+        +prepare(string sql) PDOStatement
     }
 
-    Controller <|-- LeverancierController : extends
-    Controller <|-- MagazijnController : extends
-    LeverancierController --> LeverancierProvider : uses (DI)
-    MagazijnController --> MagazijnProvider : uses (DI)
-    LeverancierProvider --> LeverancierModel : uses (DI)
-    MagazijnProvider --> MagazijnModel : uses (DI)
-    LeverancierModel --> PDO : usesStoredProcedures()
-    MagazijnModel --> PDO : usesPreparedStatements()
+    class PDOStatement {
+        +bindValue(string parameter, mixed value, int type) bool
+        +execute() bool
+        +fetch() object
+        +fetchAll() array
+        +rowCount() int
+    }
+
+    class View {
+        <<component>>
+        +array data
+    }
+
+    BaseController <|-- LeverancierController : Extends
+    LeverancierController --> LeverancierProvider : Gebruikt
+    LeverancierProvider --> LeverancierModel : Gebruikt
+    LeverancierModel --> Database : Bevat
+    Database --> PDO : Bevat
+    Database --> PDOStatement : Bevat
+    PDO --> PDOStatement : prepareert
+    LeverancierController --> View : Rendert Inertia View
 ```
 
 ---
 
-## 2. Toelichting op de Klassen
+## 2. Toelichting per Klasse conform MVC & OOP
 
-| Klasse | Laag | Verantwoordelijkheid |
-|---|---|---|
-| **`LeverancierController`** | Controller (C) | Vangt HTTP-requests op voor zowel Opdracht 2 (overzicht/producten/levering) als Opdracht 3 (`wijzigenIndex`, `details`, `edit`, `update`), valideert request-input en geeft het resultaat door aan de Inertia React Views. |
-| **`LeverancierProvider`** | Provider / Service | Bevat alle businesslogica, datumformattering (`d-m-Y`), server-side paginatieberekening (`max 4 records per pagina`) en foutafhandeling voor Scenario 01 & Scenario 02. |
-| **`LeverancierModel`** | Model (M) | Voert via native PHP `PDO` en prepared statements alle MySQL Stored Procedures uit (`sp_GetLeveranciersPaginated`, `sp_GetLeveranciersCount`, `sp_GetLeverancierDetailsById`, `sp_UpdateLeverancier`, enz.). |
-| **`MagazijnController`** | Controller (C) | Vangt HTTP-requests op voor het magazijnoverzicht, leveringsinformatie en allergeneninformatie (Opdracht 1). |
-| **`MagazijnProvider`** | Provider / Service | Formatteert magazijn-, leverings- en allergenendata inclusief paginatie. |
-| **`MagazijnModel`** | Model (M) | Voert via native PHP `PDO` alle database-operaties uit voor het magazijn. |
+### 1. `BaseController`
+- **Verantwoordelijkheid:** Basisklasse voor alle controllers binnen de MVC-architectuur.
+- **Methoden:**
+  - `#model(string $model): object`: Laadt en instantieert een modelklasse.
+  - `#view(string $view, array $data): void`: Rendert de view en injecteert data.
+
+### 2. `LeverancierController`
+- **Verantwoordelijkheid:** Vangt HTTP-verzoeken af van de browser (GET/POST) voor het beheren en wijzigen van leveranciers.
+- **Relaties:** Erft over van `BaseController` en heeft een afhankelijkheid (Dependency Injection) op `LeverancierProvider`.
+
+### 3. `LeverancierProvider`
+- **Verantwoordelijkheid:** Bevat de business- en paginatielogica zodat de controller 'skinny' blijft.
+- **Methoden:** `getWijzigenOverzichtData()`, `getLeverancierDetailsData()`, `wijzigLeverancier()`, `paginateArray()`.
+
+### 4. `LeverancierModel`
+- **Verantwoordelijkheid:** Verzorgt alle database-interacties met MySQL via Stored Procedures (`sp_GetLeveranciersPaginated`, `sp_GetLeveranciersCount`, `sp_UpdateLeverancier`).
+- **Relaties:** Maakt gebruik van de `Database` / `PDO` wrapper voor veilige prepared statements.
+
+### 5. `Database`, `PDO` & `PDOStatement`
+- **Verantwoordelijkheid:** Database abstraction layer. Voorkomt SQL-injectie via parameter binding (`bindValue`) en beheert de PDO-verbinding en cursor sluiting.
+
+### 6. `View` (Inertia React Views)
+- **Verantwoordelijkheid:** Presentatielaag bestaande uit:
+  - `Pages/Leverancier/WijzigenIndex.jsx` (Wireframe-02)
+  - `Pages/Leverancier/Details.jsx` (Wireframe-03)
+  - `Pages/Leverancier/Edit.jsx` (Wireframe-04)
