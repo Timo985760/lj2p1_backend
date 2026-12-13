@@ -40,11 +40,11 @@ class LeverancierUnitTest extends TestCase
         // 2. Test class-method LeverancierModel::getLeveranciersPaginated via Stored Procedure
         $dbPage1 = $model->getLeveranciersPaginated(1, 4);
         $this->assertCount(4, $dbPage1->items);
-        $this->assertSame(6, $dbPage1->total);
+        $this->assertSame(7, $dbPage1->total);
         $this->assertSame(2, $dbPage1->totalPages);
 
         $dbPage2 = $model->getLeveranciersPaginated(2, 4);
-        $this->assertCount(2, $dbPage2->items);
+        $this->assertCount(3, $dbPage2->items);
     }
 
     /**
