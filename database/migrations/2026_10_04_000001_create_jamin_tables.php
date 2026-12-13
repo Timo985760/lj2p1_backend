@@ -43,6 +43,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeverancierInfoByProductId');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetProductenMetAllergenenCount');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetProductenMetAllergenenPaginated');
+        DB::statement('DROP PROCEDURE IF EXISTS sp_GetAllAllergenen');
         DB::statement('DROP PROCEDURE IF EXISTS sp_UpdateLeverancier');
         DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeverancierDetailsById');
         DB::statement('DROP PROCEDURE IF EXISTS sp_GetLeveranciersCount');
