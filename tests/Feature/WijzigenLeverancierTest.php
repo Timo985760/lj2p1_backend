@@ -40,18 +40,19 @@ class WijzigenLeverancierTest extends TestCase
             ->has('leveranciers', 4)
             ->where('pagination.currentPage', 1)
             ->where('pagination.perPage', 4)
-            ->where('pagination.total', 6)
+            ->where('pagination.total', 7)
             ->where('pagination.totalPages', 2)
         );
 
-        // Pagina 2 toont de overige 2 records (De Bron en Quality Street)
+        // Pagina 2 toont de overige 3 records (De Bron, Quality Street en Hom Ken Food)
         $page2 = $this->actingAs($user)->get('/wijzigen-leveranciers?page=2');
         $page2->assertStatus(200);
         $page2->assertInertia(fn ($page) => $page->component('Leverancier/WijzigenIndex')
-            ->has('leveranciers', 2)
+            ->has('leveranciers', 3)
             ->where('pagination.currentPage', 2)
             ->where('leveranciers.0.naam', 'De Bron')
             ->where('leveranciers.1.naam', 'Quality Street')
+            ->where('leveranciers.2.naam', 'Hom Ken Food')
         );
     }
 

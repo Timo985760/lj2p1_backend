@@ -340,3 +340,111 @@ BEGIN
     END IF;
 END$$
 DELIMITER ;
+
+
+-- ==================================================================================
+-- 6. Stored Procedures voor BE-opdracht 04 (Overzicht Allergenen)
+-- ==================================================================================
+
+DROP PROCEDURE IF EXISTS `sp_GetAllAllergenen`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetAllAllergenen`()
+BEGIN
+    SELECT
+         `Id`
+        ,`Naam`
+        ,`Omschrijving`
+    FROM `Allergeen`
+    WHERE `IsActief` = 1
+    ORDER BY `Naam` ASC;
+END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS `sp_GetProductenMetAllergenenPaginated`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetProductenMetAllergenenPaginated`(
+    IN p_AllergeenId INT,
+    IN p_Limit INT,
+    IN p_Offset INT
+)
+BEGIN
+    SELECT
+         p.`Id` AS `ProductId`
+        ,p.`Naam` AS `ProductNaam`
+        ,a.`Id` AS `AllergeenId`
+        ,a.`Naam` AS `AllergeenNaam`
+        ,a.`Omschrijving` AS `AllergeenOmschrijving`
+        ,m.`AantalAanwezig`
+    FROM `Product` AS p
+    INNER JOIN `ProductPerAllergeen` AS ppa
+        ON p.`Id` = ppa.`ProductId`
+        AND ppa.`IsActief` = 1
+    INNER JOIN `Allergeen` AS a
+        ON ppa.`AllergeenId` = a.`Id`
+        AND a.`IsActief` = 1
+    LEFT JOIN `Magazijn` AS m
+        ON p.`Id` = m.`ProductId`
+        AND m.`IsActief` = 1
+    WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a.`Id` = p_AllergeenId)
+    ORDER BY
+         p.`Naam` ASC
+        ,a.`Naam` ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS `sp_GetProductenMetAllergenenCount`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetProductenMetAllergenenCount`(
+    IN p_AllergeenId INT
+)
+BEGIN
+    SELECT COUNT(*) AS `TotalCount`
+    FROM `Product` AS p
+    INNER JOIN `ProductPerAllergeen` AS ppa
+        ON p.`Id` = ppa.`ProductId`
+        AND ppa.`IsActief` = 1
+    INNER JOIN `Allergeen` AS a
+        ON ppa.`AllergeenId` = a.`Id`
+        AND a.`IsActief` = 1
+    WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a.`Id` = p_AllergeenId);
+END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS `sp_GetLeverancierInfoByProductId`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetLeverancierInfoByProductId`(
+    IN p_ProductId INT UNSIGNED
+)
+BEGIN
+    SELECT
+         p.`Id` AS `ProductId`
+        ,p.`Naam` AS `ProductNaam`
+        ,l.`Id` AS `LeverancierId`
+        ,l.`Naam` AS `LeverancierNaam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Stad`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+    FROM `Product` AS p
+    INNER JOIN `ProductPerLeverancier` AS ppl
+        ON p.`Id` = ppl.`ProductId`
+        AND ppl.`IsActief` = 1
+    INNER JOIN `Leverancier` AS l
+        ON ppl.`LeverancierId` = l.`Id`
+        AND l.`IsActief` = 1
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
+    WHERE p.`Id` = p_ProductId
+    ORDER BY ppl.`DatumLevering` DESC
+    LIMIT 1;
+END$$
+DELIMITER ;

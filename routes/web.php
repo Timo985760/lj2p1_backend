@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AllergeenController;
 use App\Http\Controllers\LeverancierController;
 use App\Http\Controllers\MagazijnController;
 use App\Http\Controllers\ProfileController;
@@ -34,6 +35,10 @@ Route::middleware(['auth', 'role:Magazijnmedewerker,Manager'])->group(function (
     Route::get('/wijzigen-leveranciers/{leverancierId}/wijzig', [LeverancierController::class, 'edit'])->name('leverancier.wijzigen.edit');
     Route::post('/wijzigen-leveranciers/{leverancierId}/wijzig', [LeverancierController::class, 'update'])->name('leverancier.wijzigen.update');
     Route::put('/wijzigen-leveranciers/{leverancierId}/wijzig', [LeverancierController::class, 'update'])->name('leverancier.wijzigen.update.put');
+
+    // Opdracht 4: User Story 1 (Overzicht Allergenen & Overzicht Leverancier gegevens met Server-side Pagination max 4)
+    Route::get('/overzicht-allergenen', [AllergeenController::class, 'index'])->name('allergeen.index');
+    Route::get('/overzicht-allergenen/leverancier/{productId}', [AllergeenController::class, 'leverancier'])->name('allergeen.leverancier');
 });
 
 Route::get('/dashboard', function () {

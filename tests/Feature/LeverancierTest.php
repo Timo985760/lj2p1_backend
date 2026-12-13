@@ -63,13 +63,13 @@ class LeverancierTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertInertia(fn ($page) => $page->component('Leverancier/Index')
-            ->has('leveranciers', 6)
+            ->has('leveranciers', 7)
         );
 
         $model = new LeverancierModel;
         $leveranciers = $model->getAllLeveranciersWithProductCount();
 
-        $this->assertCount(6, $leveranciers);
+        $this->assertCount(7, $leveranciers);
 
         $counts = array_map(fn ($l) => (int) $l->AantalVerschillendeProducten, $leveranciers);
         $sortedCounts = $counts;
