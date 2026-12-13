@@ -27,7 +27,31 @@ export default function Dashboard({ auth }) {
                     </div>
 
                     {hasAccess && (
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                            {/* Opdracht 4: Wireframe-01 (Homepagina -> Overzicht Allergenen) */}
+                            <div className="overflow-hidden rounded-xl border border-emerald-200 bg-white p-6 shadow-sm dark:border-emerald-900/40 dark:bg-zinc-900">
+                                <div className="flex h-full flex-col items-start justify-between gap-4">
+                                    <div>
+                                        <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                            Opdracht 4 - Jamin Manager Homepage
+                                        </span>
+                                        <h3 className="mt-2 text-xl font-bold text-gray-900 dark:text-zinc-100">
+                                            Overzicht Allergenen
+                                        </h3>
+                                        <p className="mt-1 text-sm text-gray-600 dark:text-zinc-400">
+                                            Bekijk alle producten met allergenen (A-Z, max. 4 per pagina), filter op allergeen en bekijk de leveranciers- en contactgegevens.
+                                        </p>
+                                    </div>
+                                    <Link
+                                        href="/overzicht-allergenen"
+                                        id="link-overzicht-allergenen"
+                                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                                    >
+                                        Overzicht Allergenen &rarr;
+                                    </Link>
+                                </div>
+                            </div>
+
                             {/* Opdracht 3: Wireframe-01 (Homepagina -> Wijzigen Leveranciers) */}
                             <div className="overflow-hidden rounded-xl border border-indigo-200 bg-white p-6 shadow-sm dark:border-indigo-900/40 dark:bg-zinc-900">
                                 <div className="flex h-full flex-col items-start justify-between gap-4">
