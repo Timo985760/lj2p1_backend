@@ -34,6 +34,12 @@ export default function AuthenticatedLayout({ header, children }) {
                                 {(user.rolename === 'Magazijnmedewerker' || user.rolename === 'Manager') && (
                                     <>
                                         <NavLink
+                                            href="/overzicht-allergenen"
+                                            active={window.location.pathname.startsWith('/overzicht-allergenen')}
+                                        >
+                                            Overzicht Allergenen
+                                        </NavLink>
+                                        <NavLink
                                             href="/wijzigen-leveranciers"
                                             active={window.location.pathname.startsWith('/wijzigen-leveranciers')}
                                         >
@@ -160,6 +166,12 @@ export default function AuthenticatedLayout({ header, children }) {
                         </ResponsiveNavLink>
                         {(user.rolename === 'Magazijnmedewerker' || user.rolename === 'Manager') && (
                             <>
+                                <ResponsiveNavLink
+                                    href="/overzicht-allergenen"
+                                    active={window.location.pathname.startsWith('/overzicht-allergenen')}
+                                >
+                                    Overzicht Allergenen
+                                </ResponsiveNavLink>
                                 <ResponsiveNavLink
                                     href="/wijzigen-leveranciers"
                                     active={window.location.pathname.startsWith('/wijzigen-leveranciers')}

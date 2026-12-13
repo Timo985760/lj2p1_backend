@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS `Product`
 -- *******       **********      ****************            ******************
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Winegums IsActief = 0
+-- 03            13-12-2026      Timo Swart                  Opdracht 4: Product 14 Drop Ninja's toegevoegd
 -- **********************************************************************************/
 
 INSERT INTO `Product`
@@ -79,7 +80,8 @@ VALUES
     ,('Winegums', '8719587327527', 0, NULL, SYSDATE(6), NOW(6))
     ,('Drop Munten', '8719587322345', 1, NULL, SYSDATE(6), NOW(6))
     ,('Kruis Drop', '8719587322265', 1, NULL, SYSDATE(6), NOW(6))
-    ,('Zoute Ruitjes', '8719587323256', 1, NULL, SYSDATE(6), NOW(6));
+    ,('Zoute Ruitjes', '8719587323256', 1, NULL, SYSDATE(6), NOW(6))
+    ,('Drop Ninja''s', '8719587323277', 1, NULL, SYSDATE(6), NOW(6));
 
 
 -- Step: 04
@@ -229,6 +231,7 @@ CREATE TABLE IF NOT EXISTS `Leverancier`
 -- 01            13-09-2026      Timo Swart                  New
 -- 02            30-09-2026      Timo Swart                  Quality Street toegevoegd
 -- 03            04-11-2026      Timo Swart                  ContactId gekoppeld (1 t/m 6)
+-- 04            13-12-2026      Timo Swart                  Opdracht 4: Leverancier 7 Hom Ken Food (ContactId NULL)
 -- **********************************************************************************/
 
 INSERT INTO `Leverancier`
@@ -249,7 +252,8 @@ VALUES
     ,('Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 3, 1, NULL, SYSDATE(6), NOW(6))
     ,('Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 4, 1, NULL, SYSDATE(6), NOW(6))
     ,('De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 5, 1, NULL, SYSDATE(6), NOW(6))
-    ,('Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6, 1, NULL, SYSDATE(6), NOW(6));
+    ,('Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6, 1, NULL, SYSDATE(6), NOW(6))
+    ,('Hom Ken Food', 'Hom Ken', 'L1029234599', '06-23458477', NULL, 1, NULL, SYSDATE(6), NOW(6));
 
 
 -- Step: 10
@@ -371,7 +375,8 @@ VALUES
     ,(12, 4, 1, NULL, SYSDATE(6), NOW(6))
     ,(13, 1, 1, NULL, SYSDATE(6), NOW(6))
     ,(13, 4, 1, NULL, SYSDATE(6), NOW(6))
-    ,(13, 5, 1, NULL, SYSDATE(6), NOW(6));
+    ,(13, 5, 1, NULL, SYSDATE(6), NOW(6))
+    ,(14, 5, 1, NULL, SYSDATE(6), NOW(6));
 
 
 -- Step: 14
@@ -444,7 +449,8 @@ VALUES
     ,(5, 11, '2023-04-10', 47, '2023-04-17', 1, NULL, SYSDATE(6), NOW(6))
     ,(5, 11, '2023-04-19', 60, '2023-04-26', 1, NULL, SYSDATE(6), NOW(6))
     ,(5, 12, '2023-04-11', 45, NULL, 1, NULL, SYSDATE(6), NOW(6))
-    ,(5, 13, '2023-04-12', 23, NULL, 1, NULL, SYSDATE(6), NOW(6));
+    ,(5, 13, '2023-04-12', 23, NULL, 1, NULL, SYSDATE(6), NOW(6))
+    ,(7, 14, '2023-04-14', 20, NULL, 1, NULL, SYSDATE(6), NOW(6));
 
 
 -- ==================================================================================
@@ -818,5 +824,132 @@ BEGIN
     ELSE
         SELECT 0 AS `Success`;
     END IF;
+END$$
+DELIMITER ;
+
+
+-- ==================================================================================
+-- STORED PROCEDURES (Opdracht 4 - Overzicht Allergenen)
+-- ==================================================================================
+
+-- Step: 25
+-- Goal: Stored Procedure sp_GetAllAllergenen (Opdracht 4 - Wireframe-02 dropdown)
+-- **********************************************************************************
+
+DROP PROCEDURE IF EXISTS `sp_GetAllAllergenen`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetAllAllergenen`()
+BEGIN
+    SELECT
+         `Id`
+        ,`Naam`
+        ,`Omschrijving`
+    FROM `Allergeen`
+    WHERE `IsActief` = 1
+    ORDER BY `Naam` ASC;
+END$$
+DELIMITER ;
+
+
+-- Step: 26
+-- Goal: Stored Procedure sp_GetProductenMetAllergenenPaginated (Opdracht 4 - Scenario 01, 02 & 03, max 4 per pagina)
+-- **********************************************************************************
+
+DROP PROCEDURE IF EXISTS `sp_GetProductenMetAllergenenPaginated`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetProductenMetAllergenenPaginated`(
+    IN p_AllergeenId INT,
+    IN p_Limit INT,
+    IN p_Offset INT
+)
+BEGIN
+    SELECT
+         p.`Id` AS `ProductId`
+        ,p.`Naam` AS `ProductNaam`
+        ,a.`Id` AS `AllergeenId`
+        ,a.`Naam` AS `AllergeenNaam`
+        ,a.`Omschrijving` AS `AllergeenOmschrijving`
+        ,m.`AantalAanwezig`
+    FROM `Product` AS p
+    INNER JOIN `ProductPerAllergeen` AS ppa
+        ON p.`Id` = ppa.`ProductId`
+        AND ppa.`IsActief` = 1
+    INNER JOIN `Allergeen` AS a
+        ON ppa.`AllergeenId` = a.`Id`
+        AND a.`IsActief` = 1
+    LEFT JOIN `Magazijn` AS m
+        ON p.`Id` = m.`ProductId`
+        AND m.`IsActief` = 1
+    WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a.`Id` = p_AllergeenId)
+    ORDER BY
+         p.`Naam` ASC
+        ,a.`Naam` ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END$$
+DELIMITER ;
+
+
+-- Step: 27
+-- Goal: Stored Procedure sp_GetProductenMetAllergenenCount (Opdracht 4 - Server-side pagination totaal)
+-- **********************************************************************************
+
+DROP PROCEDURE IF EXISTS `sp_GetProductenMetAllergenenCount`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetProductenMetAllergenenCount`(
+    IN p_AllergeenId INT
+)
+BEGIN
+    SELECT COUNT(*) AS `TotalCount`
+    FROM `Product` AS p
+    INNER JOIN `ProductPerAllergeen` AS ppa
+        ON p.`Id` = ppa.`ProductId`
+        AND ppa.`IsActief` = 1
+    INNER JOIN `Allergeen` AS a
+        ON ppa.`AllergeenId` = a.`Id`
+        AND a.`IsActief` = 1
+    WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a.`Id` = p_AllergeenId);
+END$$
+DELIMITER ;
+
+
+-- Step: 28
+-- Goal: Stored Procedure sp_GetLeverancierInfoByProductId (Opdracht 4 - Scenario 02 & 03 / Wireframe-03 & 04)
+-- **********************************************************************************
+
+DROP PROCEDURE IF EXISTS `sp_GetLeverancierInfoByProductId`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetLeverancierInfoByProductId`(
+    IN p_ProductId INT UNSIGNED
+)
+BEGIN
+    SELECT
+         p.`Id` AS `ProductId`
+        ,p.`Naam` AS `ProductNaam`
+        ,l.`Id` AS `LeverancierId`
+        ,l.`Naam` AS `LeverancierNaam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Stad`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+    FROM `Product` AS p
+    INNER JOIN `ProductPerLeverancier` AS ppl
+        ON p.`Id` = ppl.`ProductId`
+        AND ppl.`IsActief` = 1
+    INNER JOIN `Leverancier` AS l
+        ON ppl.`LeverancierId` = l.`Id`
+        AND l.`IsActief` = 1
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
+    WHERE p.`Id` = p_ProductId
+    ORDER BY ppl.`DatumLevering` DESC
+    LIMIT 1;
 END$$
 DELIMITER ;
