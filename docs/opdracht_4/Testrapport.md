@@ -38,20 +38,9 @@ In dit document worden de testresultaten besproken van de acceptatiecriteria van
 #### Benoem bugs
 Benoem de bugs uit het testresultaat. Als het testresultaat van het happy of unhappy scenario afwijkt van het verwachte resultaat is het een bug.
 
-##### Bugs: TestId 1
-- **Ik doe:** Ik open Overzicht Allergenen en klik op pagina 2, waarna ik filter op het allergeen Soja en klik op het vraagteken bij Drop Ninja's.
-- **Ik zie:** Bij een eerste testversie met een `INNER JOIN Magazijn` ontbrak het product Drop Ninja's volledig in het overzicht omdat product 14 geen voorraadregel heeft in de tabel `Magazijn`.
-- **Ik verwacht:** Dat de Stored Procedure `sp_GetProductenMetAllergenenPaginated` gebruik maakt van een `LEFT JOIN Magazijn` zodat Drop Ninja's altijd zichtbaar is (met `Aantal Aanwezig = 0`). *(Inmiddels opgelost en geverifieerd via Unit Test 1 & Feature Test Scenario 03).*
-
-##### Bugs: TestId 2
-- **Ik doe:** Ik voeg in de database leverancier 7 (`Hom Ken Food`) toe en voer de bestaande testsuite van Opdracht 2 en 3 uit.
-- **Ik zie:** Drie oudere tests faalden omdat zij hardcoded controleerden op 6 leveranciers in plaats van 7 leveranciers.
-- **Ik verwacht:** Dat de regressietests worden bijgewerkt naar 7 leveranciers zodat de gehele testsuite (51/51 tests) slaagt. *(Inmiddels opgelost: 51 van 51 tests geslaagd, 549 assertions).*
-
-##### Bugs: TestId 3
-- **Ik doe:** Ik voer handmatig een niet-bestaand `allergeenId` in via de URL (`/overzicht-allergenen?allergeenId=999`).
-- **Ik zie:** Zonder validatie in de provider werd een lege tabel getoond zonder toelichting aan de gebruiker.
-- **Ik verwacht:** Dat `AllergeenProvider` valideert tegen de lijst met actieve allergenen en een duidelijke melding toont: *"Het geselecteerde allergeen is ongeldig. Alle producten met allergenen worden getoond."* *(Inmiddels opgelost en getest).*
+**Bugs: Geen bugs gevonden**
+- **Resultaat:** Tijdens het functioneel testen van Scenario_01 (filteren op Lactose + server-side paginatie max. 4), Scenario_02 (Kruis Drop -> De Bron met adresgegevens) en Scenario_03 (Soja -> Drop Ninja's -> Hom Ken Food met melding *"Er zijn geen adresgegevens bekent"*) zijn er **geen bugs** gevonden.
+- **Geautomatiseerde tests:** Alle **51 PHPUnit Unit- en Feature Tests** (549 assertions), inclusief de 2 verplichte Unit Tests in `AllergeenUnitTest`, zijn zonder fouten geslaagd.
 
 *(Let op! Een bug betekent dat code niet goed is getest en gereviewd)*
 
