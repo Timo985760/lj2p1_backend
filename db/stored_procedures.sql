@@ -151,3 +151,192 @@ BEGIN
     END IF;
 END$$
 DELIMITER ;
+
+
+-- 5. Overige Stored Procedures (Opdracht 2 compatibiliteit)
+DROP PROCEDURE IF EXISTS `sp_GetAllLeveranciers`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetAllLeveranciers`()
+BEGIN
+    SELECT
+         l.`Id`
+        ,l.`Naam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
+        ,COUNT(DISTINCT ppl.`ProductId`) AS `AantalVerschillendeProducten`
+    FROM `Leverancier` AS l
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
+    LEFT JOIN `ProductPerLeverancier` AS ppl
+        ON l.`Id` = ppl.`LeverancierId`
+    WHERE l.`IsActief` = 1
+    GROUP BY
+         l.`Id`
+        ,l.`Naam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
+    ORDER BY
+         `AantalVerschillendeProducten` DESC
+        ,l.`Id` ASC;
+END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS `sp_GetLeverancierById`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetLeverancierById`(
+    IN p_LeverancierId INT UNSIGNED
+)
+BEGIN
+    SELECT
+         l.`Id`
+        ,l.`Naam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+        ,l.`ContactId`
+        ,c.`Straat`
+        ,c.`Huisnummer`
+        ,c.`Postcode`
+        ,c.`Stad`
+        ,CAST(l.`IsActief` AS UNSIGNED) AS `IsActief`
+        ,CAST(COALESCE(c.`IsActief`, 1) AS UNSIGNED) AS `ContactIsActief`
+    FROM `Leverancier` AS l
+    LEFT JOIN `Contact` AS c
+        ON l.`ContactId` = c.`Id`
+    WHERE l.`Id` = p_LeverancierId
+    LIMIT 1;
+END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS `sp_GetProductsByLeverancier`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetProductsByLeverancier`(
+    IN p_LeverancierId INT UNSIGNED
+)
+BEGIN
+    SELECT
+         p.`Id` AS `ProductId`
+        ,p.`Naam` AS `ProductNaam`
+        ,p.`Barcode`
+        ,CAST(p.`IsActief` AS UNSIGNED) AS `IsActief`
+        ,m.`AantalAanwezig`
+        ,m.`VerpakkingsEenheid`
+        ,MAX(ppl.`DatumLevering`) AS `LaatsteLevering`
+    FROM `ProductPerLeverancier` AS ppl
+    INNER JOIN `Product` AS p
+        ON ppl.`ProductId` = p.`Id`
+    LEFT JOIN `Magazijn` AS m
+        ON p.`Id` = m.`ProductId`
+    WHERE ppl.`LeverancierId` = p_LeverancierId
+    GROUP BY
+         p.`Id`
+        ,p.`Naam`
+        ,p.`Barcode`
+        ,p.`IsActief`
+        ,m.`AantalAanwezig`
+        ,m.`VerpakkingsEenheid`
+    ORDER BY
+         m.`AantalAanwezig` DESC;
+END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS `sp_GetProductLeverancierInfo`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_GetProductLeverancierInfo`(
+    IN p_LeverancierId INT UNSIGNED,
+    IN p_ProductId INT UNSIGNED
+)
+BEGIN
+    SELECT
+         p.`Id` AS `ProductId`
+        ,p.`Naam` AS `ProductNaam`
+        ,p.`Barcode`
+        ,CAST(p.`IsActief` AS UNSIGNED) AS `ProductIsActief`
+        ,m.`AantalAanwezig`
+        ,m.`VerpakkingsEenheid`
+        ,l.`Id` AS `LeverancierId`
+        ,l.`Naam` AS `LeverancierNaam`
+        ,l.`ContactPersoon`
+        ,l.`LeverancierNummer`
+        ,l.`Mobiel`
+    FROM `Product` AS p
+    INNER JOIN `Leverancier` AS l
+        ON l.`Id` = p_LeverancierId
+    LEFT JOIN `Magazijn` AS m
+        ON p.`Id` = m.`ProductId`
+    WHERE p.`Id` = p_ProductId
+    LIMIT 1;
+END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS `sp_AddProductLevering`;
+
+DELIMITER $$
+CREATE PROCEDURE `sp_AddProductLevering`(
+    IN p_LeverancierId INT UNSIGNED,
+    IN p_ProductId INT UNSIGNED,
+    IN p_Aantal INT,
+    IN p_DatumEerstVolgendeLevering DATE
+)
+BEGIN
+    DECLARE v_IsActief INT DEFAULT 0;
+
+    SELECT CAST(`IsActief` AS UNSIGNED)
+    INTO v_IsActief
+    FROM `Product`
+    WHERE `Id` = p_ProductId
+    LIMIT 1;
+
+    IF v_IsActief = 1 THEN
+        INSERT INTO `ProductPerLeverancier`
+        (
+             `LeverancierId`
+            ,`ProductId`
+            ,`DatumLevering`
+            ,`Aantal`
+            ,`DatumEerstVolgendeLevering`
+            ,`IsActief`
+            ,`Opmerking`
+            ,`DatumAangemaakt`
+            ,`DatumGewijzigd`
+        )
+        VALUES
+        (
+             p_LeverancierId
+            ,p_ProductId
+            ,CURDATE()
+            ,p_Aantal
+            ,p_DatumEerstVolgendeLevering
+            ,1
+            ,NULL
+            ,SYSDATE(6)
+            ,NOW(6)
+        );
+
+        UPDATE `Magazijn`
+        SET `AantalAanwezig` = COALESCE(`AantalAanwezig`, 0) + p_Aantal
+           ,`DatumGewijzigd` = NOW(6)
+        WHERE `ProductId` = p_ProductId;
+
+        SELECT 1 AS `Success`;
+    ELSE
+        SELECT 0 AS `Success`;
+    END IF;
+END$$
+DELIMITER ;
